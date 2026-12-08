@@ -29,9 +29,10 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Restart level | `R` |
 | Unlock all levels (Level Select) | `U` |
 | Tuning panel | `~` (backtick) |
+| Mute / unmute sound | `M` |
 | Erase saved progress | `R` twice on the title screen |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+Touch devices get on-screen controls automatically. Sound effects are synthesized in code (no audio files); extra music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
 
 ## Hackathon rules and judging
 
@@ -55,11 +56,83 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 ## What is in the box
 
 - **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
+- **1-3 "Splitting Slimes"** and **1-4 "Brood Cavern"**, teaching the original **Splitling** mechanic.
 - **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
 - **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
 - **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
 - **Unit and E2E tests** via Vitest and Playwright (`tests/`).
 - **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+
+## Change summary (this submission)
+
+### Original mechanic — `Splitling`, a recursive splitting slime
+
+A teal patrol slime. A **size-N** Splitling (`"size": 1 | 2 | 3`, default 3)
+walks, turns at walls and ledges, and when stomped:
+
+- **size 3 →** bursts into **two size-2** Splitlings,
+- **size 2 →** bursts into **two size-1** Splitlings,
+- **size 1 →** pops for good.
+
+Children hop apart and patrol in opposite directions. Chain-stomp quickly; one
+size-3 can fan out into four size-1s. Non-stomp contact hurts like any other
+enemy. Scoring scales with size (`50 × size` per stomp); existing stomp physics,
+particles, camera shake and sound are reused. Original `Splitling` class, art,
+events, recursion tests.
+
+- `enemy.splitling` registered in `src/content/index.ts`; level JSON:
+  `{ "type": "enemy.splitling", "x": 12, "y": 14, "size": 3 }`.
+- Optional `"texture"` (32×32 preloaded key); generated `splitling` art is the
+  fallback; children inherit it.
+- **Event-bus HUD flourish:** `SPLITS n`, pulse + toast on splits;
+  `splitling:split` / `splitling:defeated`.
+- **Sound:** synthesized guarded SFX (`src/core/sfx.ts`): coin, stomp, split,
+  pop, hurt, spring, jump, complete; no files / network; `M` mute persists;
+  no-ops safely when audio is unavailable. `M` / sound scaffolding was already
+  present; this README documents it.
+- **What changed here:** `enemy.splitling` registration, optional `texture`,
+  `entityType`, unit + E2E tests, README + docs, [CREDITS.md](CREDITS.md).
+
+### Levels
+
+- **1-3 "Splitting Slimes"** (victory): teaching level with size-1/2/3
+  Splitlings, safe pits, coins; NPC **Moss**; hint.
+- **1-4 "Brood Cavern"** (cave): harder remix with shallow spike pits, spring,
+  `platform.moving` bridge, mixed sizes; NPC **Cavern Keeper**.
+- `src/levels/worlds.ts` includes 1-3 / 1-4 alongside 1-1 / 1-2. Starter
+  levels are unchanged. Progression, `U` unlock-all, `1-9` quick play, bests,
+  restarts work unchanged. `src/levels/world1/_template.json` still available.
+
+### Assets and credits
+
+No external or licensed assets were added; art remains generated canvas, sound
+synthesized in code, no new fonts. Pre-existing `public/assets/` PNG examples
+untouched. Credits ledger: [CREDITS.md](CREDITS.md).
+
+**Drop-in art (add files under `public/` any time):** `public/assets/foo.png`
+is served as `assets/foo.png`. Preload a *new* key in `PreloadScene`, then
+point code at it; generated art stays as fallback. Replace `Splitling` art by
+passing `"texture": "my-splitling"` (32×32) or editing `drawSplitling` /
+renaming its `makeCanvas(..., TEX.splitling, ...)` call. Replace hero art with
+an 8-frame 256×32 strip + `PLAYER_SPEC.texture`; NPC art via `"texture"`
+(32×32); enemy/tile/goal keys are in [docs/ASSETS.md](docs/ASSETS.md).
+Sampled sound can hook the shared event bus; mute shares `toggleMuted()`.
+Record source + license for anything added.
+
+### Offline AI
+
+No AI runtime feature is wired; the optional OpenAI-compatible seam in
+`src/ai/client.ts` stays unused and requires no key. The game boots, plays and
+finishes end-to-end with any AI gateway off; nothing in the new work touches
+the network. No `.env.local`, no hardcoded keys.
+
+### Verification
+
+`npm run check` (identity, secret scan, `validate`, `typecheck`, `test`,
+`build`); `npm run validate`; unit tests incl. `splitting`; Playwright E2E:
+boot + movement, completion + unlocks + next level, Splitling recursion
+(size 3 → two size 2 → four size 1 → pops), levels 1-3 / 1-4 + HUD + zero
+console/page errors; restarts, pause, `R`, `U`, `M`, offline checks.
 
 ## Project map
 

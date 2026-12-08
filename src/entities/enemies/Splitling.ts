@@ -27,16 +27,29 @@ export {
  * any level JSON, optionally with `"size": 1 | 2 | 3` (default 3).
  */
 
-export { SPLITLING_MIN_SIZE };
-
 export class Splitling extends Enemy {
+  /** Stable discriminator (constructor names are minified in production). */
+  readonly entityType = 'enemy.splitling';
+
   /** Which generation this slime is: 1 (smallest) .. 3 (largest). */
   readonly size: number;
 
+  /** Texture key; falls back to the generated `splitling` art when unavailable. */
+  readonly textureKey: string;
+
   private dir = -1;
 
-  constructor(scene: GameScene, x: number, y: number, size = SPLITLING_MAX_SIZE, dir = -1) {
-    super(scene, x, y, TEX.splitling, 0);
+  constructor(
+    scene: GameScene,
+    x: number,
+    y: number,
+    size = SPLITLING_MAX_SIZE,
+    dir = -1,
+    textureKey?: string,
+  ) {
+    const requested = textureKey && scene.textures.exists(textureKey) ? textureKey : TEX.splitling;
+    super(scene, x, y, requested, 0);
+    this.textureKey = requested;
     this.size = clampSplitlingSize(size);
     this.dir = dir < 0 ? -1 : 1;
 
@@ -114,6 +127,7 @@ export class Splitling extends Enemy {
         y + 1,
         childSize,
         side, // first child patrols left, second right
+        this.textureKey,
       );
       child.setVelocityY(-150); // little pop apart; patrol takes over
     }

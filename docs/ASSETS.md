@@ -34,6 +34,7 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `goal`        | 32×96  | Level exit, bottom-anchored               |
 | `npc`         | 32×32  | Friendly NPC                              |
 | `walker`      | 64×32  | Enemy strip: 2 frames of 32×32            |
+| `splitling`   | 32×32  | Splitting slime (original); tinted per size |
 | `hero`        | 256×32 | Player strip: 8 frames of 32×32           |
 | `particle`    | 8×8    | Burst particles                           |
 
@@ -58,9 +59,8 @@ The enemy strip (`walker`) is the same idea with 2 frames.
 
 Every texture has a small `draw*` function in `src/core/textures.ts`
 (`drawHero`, `drawCoin`, `drawSpike`, …). They use a shared palette and a few
-helpers (`rect`, `circle`, `roundRect`). To restyle the whole game, change the
-palette constants at the top of the file; to restyle one thing, edit its draw
-function.
+helpers (`rounded`, `circle`). To restyle the whole game, change the palette
+constants at the top of the file; to restyle one thing, edit its draw function.
 
 The textures are canvas-backed, so you can also draw anything Canvas supports:
 gradients, paths, text, `globalAlpha`, shadows. Keep it cheap — this runs once,
@@ -170,21 +170,24 @@ bundle. If you add a webfont, put the `.woff2` in `public/fonts/`, load it with
 
 ---
 
-## Audio is a participant challenge
+## Audio
 
-The starter ships with no `AudioManager`, no mute key, and no audio files. That
-is deliberate: browser autoplay policies and audio licensing are common
-time-sinks, and the base game's job is to teach structure, not mixing.
+Small **synthesized** sound effects ship built in (`src/core/sfx.ts`, WebAudio
+oscillators; no audio files): coin, stomp, split, pop, hurt, spring, jump,
+complete. Every call is guarded — silence, never a crash, when audio is
+unavailable or blocked; `M` toggles mute (persisted); browsers require a first
+user gesture, which any key press provides. The game boots, plays, and
+completes with no audio files.
 
-Adding sound is **[challenge 11](CHALLENGES.md#challenge-11--give-it-a-voice)**.
-It is an opt-in, not a missing file. The seams are:
+Adding **sampled or musical** sound is
+**[challenge 11](CHALLENGES.md#challenge-11--give-it-a-voice)**. The seams are:
 
 1. `public/audio/` for files;
 2. `PreloadScene.preload()` for `this.load.audio(...)`;
-3. a guarded `this.sound.play('key')` at the event site (`Player` jump,
-   `Coin.collect`, `GameScene.completeLevel`);
+3. a guarded `this.sound.play('key')` at the event site, or hook the shared
+   event bus;
 4. music started on the first user gesture, not in `create()`;
-5. a mute toggle persisted like the tuning overrides.
+5. route your mute toggle through `toggleMuted()`.
 
 Keep it optional. The game must boot, play, and complete with every audio file
 deleted. If you add a track or a pack, record its license and credit here or in

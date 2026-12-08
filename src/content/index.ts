@@ -61,7 +61,14 @@ registerEntity('enemy.bouncer', (scene, spec) => new Bouncer(scene, spec.x, spec
 registerEntity(
   'enemy.splitling',
   (scene, spec) =>
-    new Splitling(scene, spec.x, spec.y, Number(spec.size ?? SPLITLING_MAX_SIZE)),
+    new Splitling(
+      scene,
+      spec.x,
+      spec.y,
+      Number(spec.size ?? SPLITLING_MAX_SIZE),
+      -1,
+      typeof spec.texture === 'string' ? spec.texture : undefined,
+    ),
 );
 
 // TODO(workshop): register your NPC here (challenge 1).
