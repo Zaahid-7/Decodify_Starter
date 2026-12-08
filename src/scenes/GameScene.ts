@@ -204,7 +204,9 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.groups.enemies, this.level.solids);
     this.physics.add.collider(this.groups.enemies, this.level.oneways);
     this.physics.add.collider(this.groups.enemies, this.groups.platforms);
-    this.physics.add.collider(this.groups.enemies, this.groups.enemies);
+    // Enemies pass through each other instead of blocking: their hitboxes only
+    // interact with the map, the player, and arrows. Patrol turns come from
+    // walls/ledges, so no enemy-vs-enemy overlap callback is needed.
 
     // Arrows stop at solid ground and platforms; a bird hit is handled below.
     this.physics.add.collider(this.groups.arrows, this.level.solids, (arrow) => {

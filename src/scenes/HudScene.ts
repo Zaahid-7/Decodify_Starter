@@ -122,7 +122,8 @@ export class HudScene extends Phaser.Scene {
     }
 
     if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
-      this.touch = new TouchControls(this, this.levelId === '1-3');
+      // Dash is unlocked in 1-3 and 1-4, so only those levels need the button.
+      this.touch = new TouchControls(this, this.levelId === '1-3' || this.levelId === '1-4');
     }
 
     this.events.once('shutdown', () => {

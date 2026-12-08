@@ -25,6 +25,8 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
 | Jump | `Space`, `W`, `Z`, or Up |
+| Double jump | Press jump again in mid-air (levels `1-2`, `1-3`, `1-4`) |
+| Dash | `Shift` or `X` (levels `1-3` and `1-4`, after meeting the NPC) |
 | Shoot arrow | `J` |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
@@ -101,9 +103,12 @@ events, recursion tests.
 
 - **1-3 "Splitting Slimes"** (victory): teaching level with size-1/2/3
   Splitlings, safe pits, coins; NPC **Moss**; hint.
-- **1-4 "Volcano Peak"** (inferno): charcoal volcano finale with spike pits,
-  a spring, a `platform.moving` bridge, crumbling bridges, mixed Splitling
-  sizes, and three sine-wave **birds** to shoot for +5 coins each.
+- **1-4 "Volcano Peak"** (inferno): a 100-tile, three-layer finale. One-way
+  aerial trails sit above basalt platforms and wide gap jumps, with a dense
+  spike canyon below. Seven springs launch you toward four sine-wave **birds**
+  (shoot them with `J` for +5 coins each), while goblins, orcs, imps, and
+  Splitlings patrol the middle. Moving and crumbling bridges cover the widest
+  gaps.
 - **1-2 "The Toolkit"** enables `doubleJump`, with a high coin arc that rewards
   the second mid-air jump.
 - `src/levels/worlds.ts` includes 1-3 / 1-4 alongside 1-1 / 1-2. Starter
