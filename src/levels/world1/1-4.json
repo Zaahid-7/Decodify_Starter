@@ -2,7 +2,7 @@
   "id": "1-4",
   "world": 1,
   "name": "Brood Cavern",
-  "theme": "cave",
+  "theme": "inferno",
   "playerStart": {
     "x": 2,
     "y": 13
@@ -12,7 +12,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Chain-stomp Splitlings! Ride the bridge across the pit. Size 3 -> two size 2s -> four size 1s.",
+  "hint": "Volcano Peak! Ember Splitlings and imps guard the caldera. Finish on the far ridge.",
   "map": [
     "........................................................................",
     "........................................................................",
@@ -37,7 +37,8 @@
       "type": "enemy.splitling",
       "x": 12,
       "y": 14,
-      "size": 1
+      "size": 1,
+      "texture": "splitling-ember"
     },
     {
       "type": "coin",
@@ -63,7 +64,8 @@
       "type": "enemy.splitling",
       "x": 26,
       "y": 14,
-      "size": 1
+      "size": 1,
+      "texture": "splitling-ember"
     },
     {
       "type": "coin",
@@ -92,7 +94,8 @@
       "type": "enemy.splitling",
       "x": 44,
       "y": 14,
-      "size": 2
+      "size": 2,
+      "texture": "splitling-ember"
     },
     {
       "type": "coin",
@@ -103,7 +106,8 @@
       "type": "enemy.splitling",
       "x": 56,
       "y": 14,
-      "size": 3
+      "size": 3,
+      "texture": "splitling-ember"
     },
     {
       "type": "coin",
@@ -140,6 +144,16 @@
         "Size 3 splits to two size 2s... then to size 1s.",
         "The spring and the bridge will help you reach the brood."
       ]
+    },
+    {
+      "type": "enemy.imp",
+      "x": 28,
+      "y": 14
+    },
+    {
+      "type": "enemy.imp",
+      "x": 50,
+      "y": 14
     }
   ]
 }

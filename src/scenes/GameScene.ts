@@ -2,7 +2,13 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
-import { createBackground, createFantasyBackground } from '@/core/background';
+import {
+  createBackground,
+  createCaveBackground,
+  createFantasyBackground,
+  createInfernoBackground,
+  createVictoryBackground,
+} from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { playSfx, toggleMuted } from '@/core/sfx';
 import { TEX } from '@/core/textures';
@@ -77,8 +83,22 @@ export class GameScene extends Phaser.Scene {
 
     const theme = resolveTheme(def.theme);
     const widthPx = (def.map[0]?.length ?? 0) * GAME.TILE_SIZE;
-    if (def.theme === 'fantasy') createFantasyBackground(this, theme, widthPx);
-    else createBackground(this, theme, widthPx);
+    switch (def.theme) {
+      case 'fantasy':
+        createFantasyBackground(this, theme, widthPx);
+        break;
+      case 'victory':
+        createVictoryBackground(this, theme, widthPx);
+        break;
+      case 'cave':
+        createCaveBackground(this, theme, widthPx);
+        break;
+      case 'inferno':
+        createInfernoBackground(this, theme, widthPx);
+        break;
+      default:
+        createBackground(this, theme, widthPx);
+    }
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),

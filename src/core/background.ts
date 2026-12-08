@@ -80,6 +80,172 @@ export function createFantasyBackground(scene: Phaser.Scene, theme: Theme, width
     clouds.fillCircle(x + 30, y - 4, 18);
   }
 }
+/** Red-Green 16th Dec: victory sun, green hills, and bunting. */
+export function createVictoryBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
+  scene.cameras.main.setBackgroundColor(theme.sky);
+
+  const sun = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.hills - 1);
+  sun.fillStyle(theme.accent, 0.14);
+  sun.fillCircle(GAME.WIDTH - 150, 118, 96);
+  sun.fillStyle(theme.accent, 0.92);
+  sun.fillCircle(GAME.WIDTH - 150, 118, 54);
+  sun.fillStyle(0xff7280, 0.6);
+  sun.fillCircle(GAME.WIDTH - 166, 104, 20);
+
+  const farWidth = widthPx * 0.25 + GAME.WIDTH;
+  const far = scene.add.graphics().setScrollFactor(0.25).setDepth(DEPTH.hills);
+  far.fillStyle(theme.hillFar, 1);
+  for (let x = -100; x < farWidth + 200; x += 220) {
+    far.fillEllipse(x, GAME.HEIGHT + 6, 380, 210);
+  }
+
+  const nearWidth = widthPx * 0.45 + GAME.WIDTH;
+  const near = scene.add.graphics().setScrollFactor(0.45).setDepth(DEPTH.hills + 1);
+  near.fillStyle(theme.hillNear, 1);
+  for (let x = 0; x < nearWidth + 200; x += 260) {
+    near.fillEllipse(x, GAME.HEIGHT + 24, 440, 220);
+  }
+
+  const cloudWidth = widthPx * 0.1 + GAME.WIDTH;
+  const clouds = scene.add.graphics().setScrollFactor(0.1).setDepth(DEPTH.clouds);
+  clouds.fillStyle(theme.cloud, 0.8);
+  let seed = 5;
+  for (let x = 0; x < cloudWidth + 300; x += 280) {
+    const y = 64 + ((seed = (seed * 7 + 3) % 11) / 11) * 96;
+    clouds.fillEllipse(x, y, 150, 34);
+    clouds.fillEllipse(x + 46, y - 12, 100, 28);
+  }
+
+  // Celebration bunting pinned to the camera.
+  const flags = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.clouds + 1);
+  flags.lineStyle(2, 0xe8f5e9, 0.55);
+  flags.beginPath();
+  flags.moveTo(0, 24);
+  flags.lineTo(GAME.WIDTH, 40);
+  flags.strokePath();
+  for (let x = 18, i = 0; x < GAME.WIDTH; x += 46, i++) {
+    const y = 24 + (x / GAME.WIDTH) * 16;
+    flags.fillStyle(i % 2 === 0 ? theme.accent : 0xf6fbff, 0.9);
+    flags.fillTriangle(x, y, x + 18, y + 2, x + 9, y + 20);
+  }
+}
+
+/** Crystal Cavern: stalactites, violet rock walls, and glowing crystal clusters. */
+export function createCaveBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
+  scene.cameras.main.setBackgroundColor(theme.sky);
+
+  // Deep cave wall.
+  const farWidth = widthPx * 0.2 + GAME.WIDTH;
+  const far = scene.add.graphics().setScrollFactor(0.2).setDepth(DEPTH.hills);
+  far.fillStyle(theme.hillFar, 1);
+  for (let x = -80; x < farWidth + 200; x += 170) {
+    far.fillEllipse(x, GAME.HEIGHT * 0.58, 320, 420);
+  }
+
+  // Hanging stalactites, pinned to the camera.
+  const ceiling = scene.add.graphics().setScrollFactor(0.12).setDepth(DEPTH.hills + 1);
+  ceiling.fillStyle(theme.hillNear, 1);
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 29 + 13) % 97;
+    return seed / 97;
+  };
+  for (let x = -20; x < GAME.WIDTH + 40; x += 46) {
+    const depth = 26 + random() * 78;
+    ceiling.fillTriangle(x, 0, x + 26, 0, x + 12, depth);
+  }
+
+  // Crystal clusters along the cave floor.
+  const crystals = scene.add.graphics().setScrollFactor(0.45).setDepth(DEPTH.hills + 2);
+  let crystalSeed = 11;
+  const crystalRand = () => {
+    crystalSeed = (crystalSeed * 37 + 5) % 101;
+    return crystalSeed / 101;
+  };
+  const nearWidth = widthPx * 0.45 + GAME.WIDTH;
+  for (let x = 0; x < nearWidth + 200; x += 150) {
+    const baseY = GAME.HEIGHT - 8;
+    const height = 40 + crystalRand() * 52;
+    for (let i = 0; i < 3; i++) {
+      const cx = x + i * 16;
+      const ch = height * (0.55 + crystalRand() * 0.6);
+      crystals.fillStyle = i === 1 ? theme.accent : theme.hillNear;
+      crystals.fillTriangle(cx - 9, baseY, cx + 9, baseY, cx, baseY - ch);
+    }
+    crystals.fillStyle = theme.accent;
+    crystals.fillCircle(x + 16, baseY - height * 0.6, 2);
+  }
+
+  // Drifting glow motes.
+  const motes = scene.add.graphics().setScrollFactor(0.1).setDepth(DEPTH.clouds);
+  motes.fillStyle(theme.cloud, 0.5);
+  let moteSeed = 3;
+  const moteWidth = widthPx * 0.1 + GAME.WIDTH;
+  for (let i = 0; i < 70; i++) {
+    moteSeed = (moteSeed * 41 + 7) % 103;
+    const x = (moteSeed / 103) * moteWidth;
+    moteSeed = (moteSeed * 41 + 7) % 103;
+    const y = (moteSeed / 103) * GAME.HEIGHT;
+    motes.fillCircle(x, y, i % 7 === 0 ? 1.8 : 1);
+  }
+}
+
+/** Volcano Peak: glowing horizon, dark cone, ash clouds, and embers. */
+export function createInfernoBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
+  scene.cameras.main.setBackgroundColor(theme.sky);
+
+  // Lava glow on the horizon.
+  const glow = scene.add.graphics().setScrollFactor(0.15).setDepth(DEPTH.hills - 1);
+  glow.fillStyle(theme.accent, 0.12);
+  glow.fillEllipse(GAME.WIDTH * 0.5, GAME.HEIGHT * 0.86, GAME.WIDTH * 1.7, 240);
+  glow.fillStyle(0xffb03a, 0.08);
+  glow.fillEllipse(GAME.WIDTH * 0.62, GAME.HEIGHT * 0.88, GAME.WIDTH * 1.1, 150);
+
+  // Volcano cones on the horizon.
+  const farWidth = widthPx * 0.2 + GAME.WIDTH;
+  const volcano = scene.add.graphics().setScrollFactor(0.2).setDepth(DEPTH.hills);
+  volcano.fillStyle(theme.hillFar, 1);
+  for (let x = -120; x < farWidth + 240; x += 300) {
+    volcano.fillTriangle(x, GAME.HEIGHT - 10, x + 150, GAME.HEIGHT - 210, x + 320, GAME.HEIGHT - 10);
+    volcano.fillStyle(theme.accent, 0.8);
+    volcano.fillRect(x + 136, GAME.HEIGHT - 214, 30, 5);
+    volcano.fillStyle(theme.hillFar, 1);
+  }
+
+  // Jagged near ridges.
+  const nearWidth = widthPx * 0.45 + GAME.WIDTH;
+  const ridge = scene.add.graphics().setScrollFactor(0.45).setDepth(DEPTH.hills + 1);
+  ridge.fillStyle(theme.hillNear, 1);
+  for (let x = -60; x < nearWidth + 200; x += 130) {
+    ridge.fillTriangle(x, GAME.HEIGHT + 8, x + 46, GAME.HEIGHT - 68, x + 96, GAME.HEIGHT + 8);
+    ridge.fillTriangle(x + 52, GAME.HEIGHT + 8, x + 96, GAME.HEIGHT - 104, x + 144, GAME.HEIGHT + 8);
+  }
+
+  // Ash clouds.
+  const clouds = scene.add.graphics().setScrollFactor(0.08).setDepth(DEPTH.clouds);
+  clouds.fillStyle(theme.cloud, 0.55);
+  let seed = 9;
+  const cloudWidth = widthPx * 0.08 + GAME.WIDTH;
+  for (let x = 0; x < cloudWidth + 320; x += 240) {
+    const y = 48 + ((seed = (seed * 7 + 5) % 13) / 13) * 90;
+    clouds.fillEllipse(x, y, 170, 30);
+    clouds.fillEllipse(x + 54, y - 12, 110, 26);
+  }
+
+  // Rising embers.
+  const embers = scene.add.graphics().setScrollFactor(0.3).setDepth(DEPTH.clouds + 1);
+  embers.fillStyle(theme.accent, 0.9);
+  let emberSeed = 5;
+  const emberWidth = widthPx * 0.3 + GAME.WIDTH;
+  for (let i = 0; i < 80; i++) {
+    emberSeed = (emberSeed * 43 + 11) % 107;
+    const x = (emberSeed / 107) * emberWidth;
+    emberSeed = (emberSeed * 43 + 11) % 107;
+    const y = GAME.HEIGHT * 0.3 + (emberSeed / 107) * GAME.HEIGHT * 0.6;
+    embers.fillCircle(x, y, i % 9 === 0 ? 1.8 : 1);
+  }
+}
+
 export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
   scene.cameras.main.setBackgroundColor(theme.sky);
 

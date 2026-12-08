@@ -25,6 +25,19 @@ export const TEX = {
   particle: 'particle',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
+  tileStone: 'tile-stone',
+  tileStoneTop: 'tile-stone-top',
+  tileVictory: 'tile-victory',
+  tileVictoryTop: 'tile-victory-top',
+  tileCrystal: 'tile-crystal',
+  tileCrystalTop: 'tile-crystal-top',
+  tileInferno: 'tile-inferno',
+  tileInfernoTop: 'tile-inferno-top',
+  goblin: 'goblin',
+  crystalCrawler: 'crystal-crawler',
+  emberImp: 'ember-imp',
+  splitlingCrystal: 'splitling-crystal',
+  splitlingEmber: 'splitling-ember',
   tileOneway: 'tile-oneway',
   splitling: 'splitling',
 } as const;
@@ -109,6 +122,287 @@ function drawGrassTop(ctx: Ctx): void {
     const x = 3 + i * 8;
     ctx.fillRect(x, 9, 3, 3);
     ctx.fillRect(x + 1, 12, 1, 2);
+  }
+}
+
+/**
+ * Fantasy / cave stone block.
+ *
+ * The 1px dark border on every edge is deliberate: neighbouring tiles share it,
+ * so a wall always shows a clean 2px mortar gap instead of smeared seams.
+ */
+function drawStone(ctx: Ctx): void {
+  ctx.fillStyle = '#1b2431';
+  ctx.fillRect(0, 0, 32, 32);
+
+  const rand = seededRandom(17);
+  const courseH = 8;
+  for (let row = 0; row < 4; row++) {
+    const y = row * courseH;
+    const offset = row % 2 === 0 ? 0 : 8;
+
+    for (let bx = -offset; bx < 32; bx += 16) {
+      const face = row % 2 === 0 ? '#44546b' : '#3c4b60';
+      ctx.fillStyle = face;
+      ctx.fillRect(bx + 1, y + 1, 14, 6);
+
+      // Raised top-left bevel.
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.fillRect(bx + 1, y + 1, 14, 1);
+      ctx.fillRect(bx + 1, y + 1, 1, 6);
+
+      // Recessed bottom-right edge.
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      ctx.fillRect(bx + 1, y + 6, 14, 1);
+      ctx.fillRect(bx + 14, y + 1, 1, 6);
+
+      // Sparse chips so long walls do not look stamped.
+      if (rand() > 0.55) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+        ctx.fillRect(bx + 3 + Math.floor(rand() * 8), y + 3, 2, 2);
+      }
+    }
+  }
+
+  // Shared 1px mortar on the outside edge.
+  ctx.fillStyle = '#151c26';
+  ctx.fillRect(0, 0, 32, 1);
+  ctx.fillRect(0, 31, 32, 1);
+  ctx.fillRect(0, 0, 1, 32);
+  ctx.fillRect(31, 0, 1, 32);
+}
+
+/** Stone block with a moss cap; used for the exposed top of a wall. */
+function drawStoneTop(ctx: Ctx): void {
+  drawStone(ctx);
+
+  // Moss spans the full width so horizontal tops read as one continuous ledge.
+  ctx.fillStyle = '#2c5a3a';
+  ctx.fillRect(0, 0, 32, 7);
+  ctx.fillStyle = '#417a48';
+  ctx.fillRect(0, 0, 32, 4);
+  ctx.fillStyle = '#6fb469';
+  ctx.fillRect(0, 0, 32, 2);
+
+  // Ragged moss fringe hanging over the stone.
+  const rand = seededRandom(23);
+  ctx.fillStyle = '#2c5a3a';
+  for (let x = 0; x < 32; x += 4) {
+    ctx.fillRect(x, 6, 3, 1 + Math.floor(rand() * 3));
+  }
+
+  // A few hanging vines.
+  ctx.fillStyle = '#25492f';
+  for (let i = 0; i < 3; i++) {
+    const x = 3 + i * 10 + Math.floor(rand() * 3);
+    ctx.fillRect(x, 7, 2, 2 + Math.floor(rand() * 4));
+  }
+
+  // Faint rune carving on some blocks.
+  if (rand() > 0.6) {
+    ctx.fillStyle = 'rgba(242, 201, 76, 0.45)';
+    ctx.fillRect(14, 11, 4, 1);
+    ctx.fillRect(15, 12, 1, 4);
+    ctx.fillRect(15, 15, 3, 1);
+  }
+}
+
+/** Shared 1px outer mortar so neighbouring tiles keep a clean 2px gap. */
+function drawMortarEdge(ctx: Ctx, color: string): void {
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 32, 1);
+  ctx.fillRect(0, 31, 32, 1);
+  ctx.fillRect(0, 0, 1, 32);
+  ctx.fillRect(31, 0, 1, 32);
+}
+
+/** Victory Day: deep-green stone with red brick courses. */
+function drawVictoryTile(ctx: Ctx): void {
+  ctx.fillStyle = '#042116';
+  ctx.fillRect(0, 0, 32, 32);
+
+  const rand = seededRandom(31);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 8;
+    const offset = row % 2 === 0 ? 0 : 8;
+
+    for (let bx = -offset; bx < 32; bx += 16) {
+      ctx.fillStyle = row % 2 === 0 ? '#b8233c' : '#9c1b31';
+      ctx.fillRect(bx + 1, y + 1, 14, 6);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fillRect(bx + 1, y + 1, 14, 1);
+      ctx.fillRect(bx + 1, y + 1, 1, 6);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      ctx.fillRect(bx + 1, y + 6, 14, 1);
+      ctx.fillRect(bx + 14, y + 1, 1, 6);
+
+      if (rand() > 0.6) {
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.4)';
+        ctx.fillRect(bx + 4 + Math.floor(rand() * 6), y + 3, 2, 2);
+      }
+    }
+  }
+
+  drawMortarEdge(ctx, '#03170f');
+}
+
+/** Victory Day top: green flag field with a red sun motif. */
+function drawVictoryTop(ctx: Ctx): void {
+  drawVictoryTile(ctx);
+
+  ctx.fillStyle = '#0a5c3a';
+  ctx.fillRect(0, 0, 32, 8);
+  ctx.fillStyle = '#0f7a4a';
+  ctx.fillRect(0, 0, 32, 5);
+  ctx.fillStyle = '#1cab68';
+  ctx.fillRect(0, 0, 32, 2);
+
+  // Red sun disc, repeated like a celebration banner.
+  circle(ctx, 16, 4, 3);
+  ctx.fillStyle = '#e12a41';
+  ctx.fill();
+
+  // Green fringe hanging into the red brick.
+  const rand = seededRandom(37);
+  ctx.fillStyle = '#0a5c3a';
+  for (let x = 0; x < 32; x += 4) {
+    ctx.fillRect(x, 7, 3, 1 + Math.floor(rand() * 2));
+  }
+}
+
+/** Crystal Cavern: indigo rock threaded with glowing cyan veins. */
+function drawCrystalTile(ctx: Ctx): void {
+  ctx.fillStyle = '#070d1c';
+  ctx.fillRect(0, 0, 32, 32);
+
+  const rand = seededRandom(41);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 8;
+    const offset = row % 2 === 0 ? 0 : 8;
+
+    for (let bx = -offset; bx < 32; bx += 16) {
+      ctx.fillStyle = row % 2 === 0 ? '#1c2b4d' : '#162240';
+      ctx.fillRect(bx + 1, y + 1, 14, 6);
+      ctx.fillStyle = 'rgba(111, 227, 255, 0.16)';
+      ctx.fillRect(bx + 1, y + 1, 14, 1);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.fillRect(bx + 1, y + 6, 14, 1);
+
+      // Short crystal seams inside the rock.
+      if (rand() > 0.45) {
+        ctx.strokeStyle = 'rgba(89, 240, 255, 0.65)';
+        ctx.lineWidth = 1;
+        const sx = bx + 3 + Math.floor(rand() * 6);
+        ctx.beginPath();
+        ctx.moveTo(sx, y + 3);
+        ctx.lineTo(sx + 2, y + 3 + Math.floor(rand() * 3));
+        ctx.lineTo(sx + 1, y + 6);
+        ctx.stroke();
+      }
+    }
+  }
+
+  drawMortarEdge(ctx, '#040914');
+}
+
+/** Crystal Cavern top: a ledge crowned with glowing crystal spikes. */
+function drawCrystalTop(ctx: Ctx): void {
+  drawCrystalTile(ctx);
+
+  ctx.fillStyle = '#0a1226';
+  ctx.fillRect(0, 0, 32, 5);
+  ctx.fillStyle = '#1c2b4d';
+  ctx.fillRect(0, 4, 32, 3);
+
+  const spikes: Array<[number, number, number]> = [
+    [5, 4, 2.5],
+    [12, 1, 2],
+    [20, 3, 3.2],
+    [27, 2, 2.2],
+  ];
+
+  for (const [x, tip, half] of spikes) {
+    const baseY = 11;
+    ctx.fillStyle = '#59f0ff';
+    ctx.beginPath();
+    ctx.moveTo(x - half, baseY);
+    ctx.lineTo(x, tip);
+    ctx.lineTo(x + half, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.beginPath();
+    ctx.moveTo(x - 0.5, baseY - 1);
+    ctx.lineTo(x, tip + 1);
+    ctx.lineTo(x + 1, baseY - 1);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Glow at the base of the crystals.
+  ctx.fillStyle = 'rgba(89, 240, 255, 0.22)';
+  ctx.fillRect(0, 8, 32, 3);
+}
+
+/** Volcano Peak: black basalt split by molten seams. */
+function drawInfernoTile(ctx: Ctx): void {
+  ctx.fillStyle = '#120706';
+  ctx.fillRect(0, 0, 32, 32);
+
+  const rand = seededRandom(53);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 8;
+    const offset = row % 2 === 0 ? 0 : 8;
+
+    for (let bx = -offset; bx < 32; bx += 16) {
+      ctx.fillStyle = row % 2 === 0 ? '#301a15' : '#271310';
+      ctx.fillRect(bx + 1, y + 1, 14, 6);
+      ctx.fillStyle = 'rgba(255, 170, 90, 0.1)';
+      ctx.fillRect(bx + 1, y + 1, 14, 1);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(bx + 1, y + 6, 14, 1);
+
+      // Lava crack.
+      if (rand() > 0.4) {
+        const sx = bx + 3 + Math.floor(rand() * 7);
+        ctx.strokeStyle = '#ff5a1f';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, y + 2);
+        ctx.lineTo(sx + 2, y + 4);
+        ctx.lineTo(sx + 1, y + 7);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 176, 58, 0.7)';
+        ctx.beginPath();
+        ctx.moveTo(sx + 0.5, y + 2);
+        ctx.lineTo(sx + 2.5, y + 4);
+        ctx.stroke();
+      }
+    }
+  }
+
+  drawMortarEdge(ctx, '#0b0403');
+}
+
+/** Volcano Peak top: charred crust with a glowing lava seam. */
+function drawInfernoTop(ctx: Ctx): void {
+  drawInfernoTile(ctx);
+
+  ctx.fillStyle = '#241210';
+  ctx.fillRect(0, 0, 32, 7);
+  ctx.fillStyle = '#3a1d16';
+  ctx.fillRect(0, 0, 32, 4);
+  ctx.fillStyle = '#ff5a1f';
+  ctx.fillRect(0, 0, 32, 2);
+  ctx.fillStyle = '#ffb03a';
+  ctx.fillRect(0, 0, 32, 1);
+
+  // Embers scattered on the crust.
+  const rand = seededRandom(59);
+  ctx.fillStyle = 'rgba(255, 176, 58, 0.9)';
+  for (let i = 0; i < 5; i++) {
+    ctx.fillRect(3 + Math.floor(rand() * 26), 4 + Math.floor(rand() * 3), 1, 1);
   }
 }
 
@@ -311,7 +605,269 @@ function drawWalker(ctx: Ctx): void {
   frame(32, 2, -1);
 }
 
-function drawSplitling(ctx: Ctx): void {
+/** Victory Day enemy: a red-and-green banner goblin. */
+function drawGoblin(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+
+  const frame = (ox: number, bob: number, footShift: number) => {
+    const top = 8 + bob;
+
+    // feet
+    ctx.fillStyle = '#1f4d2c';
+    rounded(ctx, ox + 8 + footShift, 27, 7, 4, 2);
+    ctx.fill();
+    rounded(ctx, ox + 18 - footShift, 27, 7, 4, 2);
+    ctx.fill();
+
+    // tunic
+    ctx.fillStyle = '#b8233c';
+    rounded(ctx, ox + 7, top + 9, 18, 13, 5);
+    ctx.fill();
+    ctx.fillStyle = '#9c1b31';
+    rounded(ctx, ox + 7, top + 18, 18, 4, 3);
+    ctx.fill();
+    ctx.fillStyle = '#0f7a4a';
+    ctx.fillRect(ox + 7, top + 12, 18, 3);
+
+    // arms
+    ctx.fillStyle = '#4f9d54';
+    rounded(ctx, ox + 4, top + 11, 4, 8, 2);
+    ctx.fill();
+    rounded(ctx, ox + 24, top + 11, 4, 8, 2);
+    ctx.fill();
+
+    // head + ears
+    ctx.fillStyle = '#5cb35f';
+    circle(ctx, ox + 16, top + 7, 7);
+    ctx.fill();
+    ctx.fillStyle = '#4f9d54';
+    ctx.beginPath();
+    ctx.moveTo(ox + 9, top + 5);
+    ctx.lineTo(ox + 3, top + 2);
+    ctx.lineTo(ox + 9, top + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(ox + 23, top + 5);
+    ctx.lineTo(ox + 29, top + 2);
+    ctx.lineTo(ox + 23, top + 9);
+    ctx.closePath();
+    ctx.fill();
+
+    // red hood
+    ctx.fillStyle = '#c02543';
+    ctx.beginPath();
+    ctx.arc(ox + 16, top + 5, 7, Math.PI, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#e12a41';
+    ctx.fillRect(ox + 9, top + 4, 14, 1);
+
+    // eyes + tusks
+    ctx.fillStyle = '#ffe9a8';
+    circle(ctx, ox + 13, top + 8, 2);
+    ctx.fill();
+    circle(ctx, ox + 19, top + 8, 2);
+    ctx.fill();
+    ctx.fillStyle = '#101b12';
+    circle(ctx, ox + 13.5, top + 8.3, 0.9);
+    ctx.fill();
+    circle(ctx, ox + 19.5, top + 8.3, 0.9);
+    ctx.fill();
+    ctx.fillStyle = '#f2f7ec';
+    ctx.fillRect(ox + 12, top + 11, 2, 2);
+    ctx.fillRect(ox + 18, top + 11, 2, 2);
+    ctx.fillStyle = '#101b12';
+    ctx.fillRect(ox + 14, top + 11, 4, 1);
+  };
+
+  frame(0, 0, 1);
+  frame(32, 1, -1);
+}
+
+/** Crystal Cavern enemy: a crystal-backed crawler. */
+function drawCrystalCrawler(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+
+  const frame = (ox: number, legShift: number) => {
+    // legs
+    ctx.strokeStyle = '#162240';
+    ctx.lineWidth = 2;
+    for (const [x, dx] of [
+      [9, legShift],
+      [14, -legShift],
+      [19, legShift],
+      [24, -legShift],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(ox + x, 21);
+      ctx.lineTo(ox + x + dx, 28);
+      ctx.stroke();
+    }
+
+    // crystal spines
+    const spines: Array<[number, number, number]> = [
+      [8, 13, 2.5],
+      [13, 7, 3],
+      [19, 9, 3],
+      [24, 14, 2.5],
+    ];
+    for (const [x, top, half] of spines) {
+      ctx.fillStyle = '#59f0ff';
+      ctx.beginPath();
+      ctx.moveTo(ox + x - half, 18);
+      ctx.lineTo(ox + x, top);
+      ctx.lineTo(ox + x + half, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.fillRect(ox + x, top + 2, 1, 5);
+    }
+
+    // body
+    ctx.fillStyle = '#2a3f6b';
+    ctx.beginPath();
+    ctx.ellipse(ox + 16, 20, 11, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#3f5c95';
+    ctx.beginPath();
+    ctx.ellipse(ox + 14, 18, 7, 4, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // eyes
+    ctx.fillStyle = '#bff8ff';
+    circle(ctx, ox + 11, 19, 2);
+    ctx.fill();
+    circle(ctx, ox + 19, 19, 2);
+    ctx.fill();
+    ctx.fillStyle = '#071426';
+    circle(ctx, ox + 11.4, 19.3, 0.9);
+    ctx.fill();
+    circle(ctx, ox + 19.4, 19.3, 0.9);
+    ctx.fill();
+  };
+
+  frame(0, 1);
+  frame(32, -1);
+}
+
+/** Volcano Peak enemy: an ember imp with a flame crest. */
+function drawEmberImp(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+
+  const frame = (ox: number, bob: number, footShift: number) => {
+    const top = 9 + bob;
+
+    // feet
+    ctx.fillStyle = '#2b1410';
+    rounded(ctx, ox + 8 + footShift, 27, 7, 4, 2);
+    ctx.fill();
+    rounded(ctx, ox + 18 - footShift, 27, 7, 4, 2);
+    ctx.fill();
+
+    // flame crest
+    ctx.fillStyle = '#ff5a1f';
+    ctx.beginPath();
+    ctx.moveTo(ox + 9, top + 3);
+    ctx.quadraticCurveTo(ox + 12, top - 6, ox + 16, top - 8);
+    ctx.quadraticCurveTo(ox + 16, top - 1, ox + 20, top + 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffc04a';
+    ctx.beginPath();
+    ctx.moveTo(ox + 13, top + 2);
+    ctx.quadraticCurveTo(ox + 16, top - 5, ox + 18, top + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // body
+    ctx.fillStyle = '#7a2416';
+    rounded(ctx, ox + 8, top + 4, 16, 17, 6);
+    ctx.fill();
+    ctx.fillStyle = '#4a150e';
+    rounded(ctx, ox + 8, top + 17, 16, 5, 3);
+    ctx.fill();
+
+    // arms + claws
+    ctx.fillStyle = '#8f2c1a';
+    rounded(ctx, ox + 4, top + 9, 4, 9, 2);
+    ctx.fill();
+    rounded(ctx, ox + 24, top + 9, 4, 9, 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffb03a';
+    ctx.fillRect(ox + 4, top + 17, 2, 2);
+    ctx.fillRect(ox + 26, top + 17, 2, 2);
+
+    // horns
+    ctx.fillStyle = '#2b1410';
+    ctx.beginPath();
+    ctx.moveTo(ox + 10, top + 6);
+    ctx.lineTo(ox + 6, top + 1);
+    ctx.lineTo(ox + 12, top + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(ox + 22, top + 6);
+    ctx.lineTo(ox + 26, top + 1);
+    ctx.lineTo(ox + 20, top + 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // eyes + grin
+    ctx.fillStyle = '#ffe9a8';
+    circle(ctx, ox + 13, top + 10, 2);
+    ctx.fill();
+    circle(ctx, ox + 19, top + 10, 2);
+    ctx.fill();
+    ctx.fillStyle = '#1a0805';
+    circle(ctx, ox + 13.4, top + 10.3, 0.9);
+    ctx.fill();
+    circle(ctx, ox + 19.4, top + 10.3, 0.9);
+    ctx.fill();
+    ctx.strokeStyle = '#1a0805';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(ox + 16, top + 13, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+  };
+
+  frame(0, 0, 1);
+  frame(32, 1, -1);
+}
+
+interface SlimePalette {
+  body: string;
+  highlight: string;
+  nucleus: string;
+  ink: string;
+  decoration: 'none' | 'crystal' | 'flame';
+}
+
+const SLIME_COLORS: Record<'default' | 'crystal' | 'ember', SlimePalette> = {
+  default: {
+    body: '#34d399',
+    highlight: '#a7f3d0',
+    nucleus: 'rgba(7, 59, 46, 0.35)',
+    ink: '#0d1117',
+    decoration: 'none',
+  },
+  crystal: {
+    body: '#4dd6e8',
+    highlight: '#bff8ff',
+    nucleus: 'rgba(10, 50, 90, 0.35)',
+    ink: '#071426',
+    decoration: 'crystal',
+  },
+  ember: {
+    body: '#f06a2a',
+    highlight: '#ffd08a',
+    nucleus: 'rgba(80, 20, 5, 0.35)',
+    ink: '#1a0805',
+    decoration: 'flame',
+  },
+};
+
+function drawSlime(ctx: Ctx, palette: SlimePalette): void {
   ctx.clearRect(0, 0, 32, 32);
 
   // soft shadow
@@ -320,8 +876,49 @@ function drawSplitling(ctx: Ctx): void {
   ctx.ellipse(16, 28, 10, 3, 0, 0, Math.PI * 2);
   ctx.fill();
 
+  // Theme decoration behind the blob (glow for crystal, flames for ember).
+  if (palette.decoration === 'crystal') {
+    const spikes: Array<[number, number, number]> = [
+      [8, 10, 3],
+      [16, 4, 4],
+      [24, 10, 3],
+    ];
+    for (const [x, top, half] of spikes) {
+      ctx.fillStyle = '#59f0ff';
+      ctx.beginPath();
+      ctx.moveTo(x - half, 12);
+      ctx.lineTo(x, top);
+      ctx.lineTo(x + half, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.fillRect(x, top + 2, 1, 4);
+    }
+  } else if (palette.decoration === 'flame') {
+    const flames: Array<[number, number, number]> = [
+      [9, 10, 4],
+      [16, 3, 5],
+      [23, 10, 4],
+    ];
+    for (const [x, top, half] of flames) {
+      ctx.fillStyle = '#ff5a1f';
+      ctx.beginPath();
+      ctx.moveTo(x - half, 13);
+      ctx.quadraticCurveTo(x - half * 0.4, top + 3, x, top);
+      ctx.quadraticCurveTo(x + half * 0.4, top + 3, x + half, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffc04a';
+      ctx.beginPath();
+      ctx.moveTo(x - 1.5, 12);
+      ctx.quadraticCurveTo(x, top + 5, x + 1.5, 12);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
   // wobbly blob body
-  ctx.fillStyle = '#34d399';
+  ctx.fillStyle = palette.body;
   ctx.beginPath();
   ctx.moveTo(4, 22);
   ctx.quadraticCurveTo(3, 9, 16, 6);
@@ -332,13 +929,13 @@ function drawSplitling(ctx: Ctx): void {
   ctx.fill();
 
   // highlight
-  ctx.fillStyle = '#a7f3d0';
+  ctx.fillStyle = palette.highlight;
   ctx.beginPath();
   ctx.ellipse(12, 12, 4, 3, -0.4, 0, Math.PI * 2);
   ctx.fill();
 
   // inner nucleus dots that hint at it can split
-  ctx.fillStyle = 'rgba(7, 59, 46, 0.35)';
+  ctx.fillStyle = palette.nucleus;
   circle(ctx, 13, 20, 2.2);
   ctx.fill();
   circle(ctx, 19, 20, 2.2);
@@ -350,18 +947,30 @@ function drawSplitling(ctx: Ctx): void {
   ctx.fill();
   circle(ctx, 20, 15, 3);
   ctx.fill();
-  ctx.fillStyle = '#0d1117';
+  ctx.fillStyle = palette.ink;
   circle(ctx, 12.8, 15.4, 1.3);
   ctx.fill();
   circle(ctx, 20.8, 15.4, 1.3);
   ctx.fill();
 
   // grin
-  ctx.strokeStyle = '#0d1117';
+  ctx.strokeStyle = palette.ink;
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(16, 19, 3.4, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
+}
+
+function drawSplitling(ctx: Ctx): void {
+  drawSlime(ctx, SLIME_COLORS.default);
+}
+
+function drawCrystalSplitling(ctx: Ctx): void {
+  drawSlime(ctx, SLIME_COLORS.crystal);
+}
+
+function drawEmberSplitling(ctx: Ctx): void {
+  drawSlime(ctx, SLIME_COLORS.ember);
 }
 
 function drawHero(ctx: Ctx): void {
@@ -483,9 +1092,36 @@ function drawHero(ctx: Ctx): void {
 
 /* ------------------------------------------------------------------- entry */
 
+/**
+ * Pick the block set for a level theme. Each named theme gets its own art;
+ * meadow / dusk keep the original grass and dirt.
+ */
+export function tileTexturesForTheme(theme?: string): { top: string; body: string } {
+  switch (theme) {
+    case 'fantasy':
+      return { top: TEX.tileStoneTop, body: TEX.tileStone };
+    case 'victory':
+      return { top: TEX.tileVictoryTop, body: TEX.tileVictory };
+    case 'cave':
+      return { top: TEX.tileCrystalTop, body: TEX.tileCrystal };
+    case 'inferno':
+      return { top: TEX.tileInfernoTop, body: TEX.tileInferno };
+    default:
+      return { top: TEX.tileGrass, body: TEX.tileDirt };
+  }
+}
+
 export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileDirt, 32, 32, drawDirt);
   makeCanvas(scene, TEX.tileGrass, 32, 32, drawGrassTop);
+  makeCanvas(scene, TEX.tileStone, 32, 32, drawStone);
+  makeCanvas(scene, TEX.tileStoneTop, 32, 32, drawStoneTop);
+  makeCanvas(scene, TEX.tileVictory, 32, 32, drawVictoryTile);
+  makeCanvas(scene, TEX.tileVictoryTop, 32, 32, drawVictoryTop);
+  makeCanvas(scene, TEX.tileCrystal, 32, 32, drawCrystalTile);
+  makeCanvas(scene, TEX.tileCrystalTop, 32, 32, drawCrystalTop);
+  makeCanvas(scene, TEX.tileInferno, 32, 32, drawInfernoTile);
+  makeCanvas(scene, TEX.tileInfernoTop, 32, 32, drawInfernoTop);
   makeCanvas(scene, TEX.tileOneway, 32, 32, drawOneway);
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
@@ -494,7 +1130,12 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
+  makeCanvas(scene, TEX.goblin, 64, 32, drawGoblin);
+  makeCanvas(scene, TEX.crystalCrawler, 64, 32, drawCrystalCrawler);
+  makeCanvas(scene, TEX.emberImp, 64, 32, drawEmberImp);
   makeCanvas(scene, TEX.splitling, 32, 32, drawSplitling);
+  makeCanvas(scene, TEX.splitlingCrystal, 32, 32, drawCrystalSplitling);
+  makeCanvas(scene, TEX.splitlingEmber, 32, 32, drawEmberSplitling);
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);
     ctx.fillStyle = '#ffffff';
@@ -508,6 +1149,9 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.hero, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
 
   addStripFrames(scene, TEX.walker, 2, 32);
+  addStripFrames(scene, TEX.goblin, 2, 32);
+  addStripFrames(scene, TEX.crystalCrawler, 2, 32);
+  addStripFrames(scene, TEX.emberImp, 2, 32);
 }
 
 function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {

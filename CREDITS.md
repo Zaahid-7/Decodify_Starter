@@ -19,8 +19,17 @@
   Level `1-1` uses per-level `heroTexture`.
 - **Orc** (`public/assets/orc.png`): original mythical-villain patrol enemy,
   2-frame 32×32 strip, generated procedurally; registered `enemy.orc`.
-- **Fantasy** theme + `createFantasyBackground`: original moonlit castle /
-  forest / spring-spire backdrop; no external art.
+- **Enchanted Night** (`fantasy`) + `createFantasyBackground`: original
+  moonlit castle / forest backdrop; mossy stone blocks (`tile-stone*`).
+- **Red-Green 16th Dec** (`victory`) + `createVictoryBackground`: original
+  celebration sun / green hills / bunting backdrop; red brick + green cap
+  blocks (`tile-victory*`).
+- **Crystal Cavern** (`cave`) + `createCaveBackground`: original stalactite /
+  crystal-cluster backdrop; glowing crystal blocks (`tile-crystal*`).
+- **Volcano Peak** (`inferno`) + `createInfernoBackground`: original volcano,
+  lava-glow, ash, and ember backdrop; basalt blocks (`tile-inferno*`).
+- **Themed enemies**: Orc, Goblin, Crystal Crawler, Ember Imp, plus
+  Crystal/Ember Splitling variants — all generated procedurally, original art.
 - Existing `public/assets/` demo PNGs ship with the starter; untouched.
 - _Add your own art below with source URL + license._
 

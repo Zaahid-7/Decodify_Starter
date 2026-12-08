@@ -5,12 +5,14 @@ import { Enemy } from '@/entities/Enemy';
    export class Bouncer extends Enemy {
      private dir = -1;
 
-     constructor(scene: GameScene, x: number, y: number) {
-       super(scene, x, y, TEX.walker, 0);
+     constructor(scene: GameScene, x: number, y: number, textureKey?: string) {
+       const texture = textureKey && scene.textures.exists(textureKey) ? textureKey : TEX.walker;
+       super(scene, x, y, texture, 0);
        this.body.setSize(24, 26);
        this.body.setOffset(4, 6);
        this.points = 150;
-       this.setTint(0xffa45c);
+       // Keep custom art's own palette; only the default walker gets the warm tint.
+       if (texture === TEX.walker) this.setTint(0xffa45c);
        scene.groups.enemies.add(this);
      }
 

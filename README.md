@@ -57,7 +57,8 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 
 - **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
 - **1-3 "Splitting Slimes"** and **1-4 "Brood Cavern"**, teaching the original **Splitling** mechanic.
-- **Procedural canvas art** in `src/core/textures.ts`, original **Brick Hero** + **Knight Hero** + **Orc** PNG art, custom fantasy backgrounds, plus ready-to-load PNG examples in `public/assets/`.
+- **Four themed levels**: Enchanted Night, Red-Green 16th Dec, Crystal Cavern, and Volcano Peak, each with its own procedural blocks, backdrop, and enemies.
+- **Procedural canvas art** in `src/core/textures.ts`, original **Brick Hero** + **Knight Hero** + **Orc** PNG art, plus ready-to-load PNG examples in `public/assets/`.
 - **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
 - **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
 - **Unit and E2E tests** via Vitest and Playwright (`tests/`).

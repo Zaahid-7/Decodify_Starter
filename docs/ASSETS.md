@@ -26,8 +26,16 @@ All keys live in `TEX` in `src/core/textures.ts`.
 
 | Key           | Size   | Used for                                  |
 | ------------- | ------ | ----------------------------------------- |
-| `tile-grass`  | 32×32  | Solid tiles with nothing solid above them |
-| `tile-dirt`   | 32×32  | Solid tiles with more solid tiles above   |
+| `tile-grass`  | 32×32  | Meadow/dusk tiles with nothing solid above |
+| `tile-dirt`   | 32×32  | Meadow/dusk tiles with more solid tiles above |
+| `tile-stone`  | 32×32  | Enchanted Night stone block (2px shared mortar gap) |
+| `tile-stone-top` | 32×32 | Enchanted Night stone with a moss cap |
+| `tile-victory` | 32×32 | Red-Green 16th Dec brick block |
+| `tile-victory-top` | 32×32 | Red-Green 16th Dec green cap + sun |
+| `tile-crystal` | 32×32 | Crystal Cavern rock with cyan veins |
+| `tile-crystal-top` | 32×32 | Crystal Cavern ledge with crystal spikes |
+| `tile-inferno` | 32×32 | Volcano Peak basalt with lava cracks |
+| `tile-inferno-top` | 32×32 | Volcano Peak charred crust with lava seam |
 | `tile-oneway` | 32×32  | One-way platforms                         |
 | `spike`       | 32×32  | Hazard tiles                              |
 | `spring`      | 32×32  | Bounce pads                               |
@@ -35,8 +43,13 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `coin`        | 24×24  | Collectible                               |
 | `goal`        | 32×96  | Level exit, bottom-anchored               |
 | `npc`         | 32×32  | Friendly NPC                              |
-| `walker`      | 64×32  | Enemy strip: 2 frames of 32×32            |
+| `walker`      | 64×32  | Default enemy strip: 2 frames of 32×32    |
+| `goblin`      | 64×32  | Victory Day goblin: 2 frames of 32×32     |
+| `crystal-crawler` | 64×32 | Crystal Cavern crawler: 2 frames       |
+| `ember-imp`   | 64×32  | Volcano Peak imp: 2 frames of 32×32       |
 | `splitling`   | 32×32  | Splitting slime (original); tinted per size |
+| `splitling-crystal` | 32×32 | Crystal Cavern Splitling variant     |
+| `splitling-ember` | 32×32 | Volcano Peak Splitling variant         |
 | `lego-hero`   | 256×32 | Brick Hero: 8 frames of 32×32             |
 | `hero`        | 256×32 | Generated fallback hero strip             |
 | `particle`    | 8×8    | Burst particles                           |
@@ -95,8 +108,8 @@ The generated art is a default, not a prison. To use a PNG:
    - player: `PLAYER_SPEC.texture = 'my-hero'`
    - NPC: `NpcOptions.texture`, or `"texture": "npc-smith"` in level JSON
    - an entity: pass `'my-tile'` where it currently passes `TEX.tileGrass`
-   - a tile: replace the `TEX.tileGrass` / `TEX.tileDirt` references in
-     `src/systems/LevelManager.ts`
+   - a tile: edit `tileTexturesForTheme()` in `src/core/textures.ts`; it
+     returns the `{ top, body }` keys that `LevelManager` draws
 
    The per-character walkthrough is in [CHARACTERS.md](CHARACTERS.md).
 

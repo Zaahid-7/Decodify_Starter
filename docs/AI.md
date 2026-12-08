@@ -166,7 +166,7 @@ import type { LevelDef } from '@/types';
 const SYSTEM = `You design levels for a 2D platformer. Return one JSON object only.
 Schema:
 {
-  "id": string, "world": number, "name": string, "theme": "meadow" | "cave" | "dusk",
+  "id": string, "world": number, "name": string, "theme": "meadow" | "cave" | "victory" | "fantasy" | "inferno",
   "playerStart": { "x": number, "y": number },
   "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
   "map": string[],            // rectangular, same length every row, 40x13

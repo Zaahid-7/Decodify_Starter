@@ -1,4 +1,5 @@
 import { registerEntity } from '@/core/Registry';
+import { TEX } from '@/core/textures';
 import { Coin } from '@/entities/Coin';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
@@ -6,6 +7,7 @@ import { Npc } from '@/entities/Npc';
 import { Bouncer } from '@/entities/enemies/Bouncer';
 import { Orc } from '@/entities/enemies/Orc';
 import { Splitling, SPLITLING_MAX_SIZE } from '@/entities/enemies/Splitling';
+import { ThemeEnemy } from '@/entities/enemies/ThemeEnemy';
 import { Walker } from '@/entities/enemies/Walker';
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -28,6 +30,53 @@ registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
 registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
 
 registerEntity('enemy.orc', (scene, spec) => new Orc(scene, spec.x, spec.y));
+
+// Themed patrol enemies. Same rules, unique art per level.
+registerEntity(
+  'enemy.goblin',
+  (scene, spec) =>
+    new ThemeEnemy(scene, spec.x, spec.y, {
+      texture: TEX.goblin,
+      animation: 'goblin-walk',
+      speed: 68,
+      points: 120,
+      bodyWidth: 24,
+      bodyHeight: 27,
+      bodyOffsetX: 4,
+      bodyOffsetY: 5,
+    }),
+);
+
+registerEntity(
+  'enemy.crystal',
+  (scene, spec) =>
+    new ThemeEnemy(scene, spec.x, spec.y, {
+      texture: TEX.crystalCrawler,
+      animation: 'crystal-walk',
+      speed: 50,
+      points: 140,
+      bodyWidth: 26,
+      bodyHeight: 20,
+      bodyOffsetX: 3,
+      bodyOffsetY: 8,
+    }),
+);
+
+registerEntity(
+  'enemy.imp',
+  (scene, spec) =>
+    new ThemeEnemy(scene, spec.x, spec.y, {
+      texture: TEX.emberImp,
+      animation: 'imp-walk',
+      speed: 72,
+      points: 160,
+      bodyWidth: 22,
+      bodyHeight: 26,
+      bodyOffsetX: 5,
+      bodyOffsetY: 5,
+      hopVelocity: 300,
+    }),
+);
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 
@@ -56,7 +105,11 @@ registerEntity(
       lines: ['I fix things.', 'Mostly things I broke.'],
     }),
 );
-registerEntity('enemy.bouncer', (scene, spec) => new Bouncer(scene, spec.x, spec.y));
+registerEntity(
+  'enemy.bouncer',
+  (scene, spec) =>
+    new Bouncer(scene, spec.x, spec.y, typeof spec.texture === 'string' ? spec.texture : undefined),
+);
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
 
 // Original mechanic: recursive splitting slime.

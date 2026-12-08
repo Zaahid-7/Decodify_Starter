@@ -16,11 +16,12 @@ export const THEMES: Record<ThemeName, Theme> = {
     accent: 0x3f8f4a,
   },
   cave: {
-    sky: 0x191a2b,
-    hillFar: 0x2b2d46,
-    hillNear: 0x3a3d5c,
-    cloud: 0x4b4e73,
-    accent: 0x8f7bd8,
+    label: 'Crystal Cavern',
+    sky: 0x0a1024,      // Deep cave darkness
+    hillFar: 0x18224a,  // Distant crystal walls
+    hillNear: 0x241a45,  // Near violet rock
+    cloud: 0x6fe3ff,    // Glowing crystal mist
+    accent: 0x59f0ff,   // Cyan crystal light
   },
   dusk: {
     sky: 0x3b2b57,
@@ -30,18 +31,28 @@ export const THEMES: Record<ThemeName, Theme> = {
     accent: 0xe38f5c,
   },
   victory: {
-    sky: 0x006a4e,      // Deep Bottlegreen Sky
-    hillFar: 0x004f3a,  // Dark Green Background Hills
-    hillNear: 0x1a3c26, // Forest Green Foreground Hills
-    cloud: 0xe8f5e9,    // Soft White Clouds
-    accent: 0xf42a41,   // Victory Red Sun Accent
+    label: 'Red-Green 16th Dec',
+    sky: 0x006a4e,      // Deep bottlegreen sky
+    hillFar: 0x00553f,  // Dark green background hills
+    hillNear: 0x1a3c26, // Forest green foreground
+    cloud: 0xe8f5e9,    // Soft white clouds
+    accent: 0xf42a41,   // Victory red sun
   },
   fantasy: {
+    label: 'Enchanted Night',
     sky: 0x071a2b,      // Moonlit night sky
     hillFar: 0x17354a,  // Distant castle / mountain silhouettes
     hillNear: 0x183326, // Forested foreground
     cloud: 0xb9c7d9,    // Pale moon clouds
     accent: 0xf2c94c,   // Torch / rune gold
+  },
+  inferno: {
+    label: 'Volcano Peak',
+    sky: 0x1a0708,      // Ash-choked night
+    hillFar: 0x45120f,  // Distant volcano ridges
+    hillNear: 0x250b0a, // Cooling basalt
+    cloud: 0x7a2a1e,    // Smoke clouds
+    accent: 0xff7a1a,   // Lava glow
   },
 };
 

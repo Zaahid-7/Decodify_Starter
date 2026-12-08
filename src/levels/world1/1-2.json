@@ -2,7 +2,7 @@
   "id": "1-2",
   "world": 1,
   "name": "The Toolkit",
-  "theme": "dusk",
+  "theme": "victory",
   "playerStart": {
     "x": 2,
     "y": 13
@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Springs launch you higher. Ride the moving platform over the gap.",
+  "hint": "Red-Green Victory Day! Stomp goblins, ride the moving platforms, and reach the flag.",
   "map": [
     "........................................................................",
     "........................................................................",
@@ -186,22 +186,22 @@
       "y": 14
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.goblin",
       "x": 14,
       "y": 14
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.goblin",
       "x": 32,
       "y": 14
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.goblin",
       "x": 38,
       "y": 14
     },
     {
-      "type": "enemy.walker",
+      "type": "enemy.goblin",
       "x": 60,
       "y": 14
     },
@@ -218,28 +218,33 @@
       "x": 69,
       "y": 14
     },
-     {
-     "type": "npc.keeper",
-     "x": 30,
-     "y": 14,
-     "name": "Nova",
-     "lines": [
-       "You made it past the pit.",
-       "The spring over there is faster than walking.",
-       "I would not trust the keeper. I am the keeper."
-     ]
-   },
     {
-     "type": "npc.smith",
-     "x": 12,
-     "y": 14,
-     "name": "Zlatan",
-     "lines": [
-       "You made it past the pit.",
-       "The spring over there is faster than walking.",
-       "I would not trust the keeper. I am the keeper."
-     ]
-   },
-   { "type": "enemy.bouncer", "x": 40, "y": 14 }
+      "type": "npc.keeper",
+      "x": 30,
+      "y": 14,
+      "name": "Nova",
+      "lines": [
+        "You made it past the pit.",
+        "The spring over there is faster than walking.",
+        "I would not trust the keeper. I am the keeper."
+      ]
+    },
+    {
+      "type": "npc.smith",
+      "x": 12,
+      "y": 14,
+      "name": "Zlatan",
+      "lines": [
+        "You made it past the pit.",
+        "The spring over there is faster than walking.",
+        "I would not trust the keeper. I am the keeper."
+      ]
+    },
+    {
+      "type": "enemy.bouncer",
+      "x": 40,
+      "y": 14,
+      "texture": "goblin"
+    }
   ]
 }

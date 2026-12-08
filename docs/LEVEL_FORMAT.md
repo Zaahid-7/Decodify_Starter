@@ -65,7 +65,7 @@ Objects are placed in tile units and may sit on empty tiles.
 | `id`          | string                         | yes      | Unique. Shown on level-select cards and saved as the key.  |
 | `world`       | number                         | yes      | Groups levels in level select.                             |
 | `name`        | string                         | yes      | Display name.                                              |
-| `theme`       | `"meadow" \| "cave" \| "dusk" \| "victory" \| "fantasy"` | no | Defaults to `"meadow"`. Unknown themes fall back silently. |
+| `theme`       | `"meadow" \| "cave" \| "dusk" \| "victory" \| "fantasy" \| "inferno"` | no | Defaults to `"meadow"`. Unknown themes fall back silently. |
 | `tileSize`    | number                         | no       | Defaults to `32`. Change only if you know why.             |
 | `playerStart` | `{ x, y }`                     | yes      | Tile coordinates. Must not be inside a solid tile.         |
 | `legend`      | `{ "<char>": "<kind>" }`       | yes      | Maps map characters to tile kinds.                         |
