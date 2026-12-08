@@ -77,6 +77,10 @@ export interface GameEvents {
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
   'tuning:changed': { key: string; value: number };
+  /** A Splitling burst into two smaller Splitlings. */
+  'splitling:split': { fromSize: number; toSize: number; x: number; y: number };
+  /** A size-1 Splitling was popped. */
+  'splitling:defeated': { size: number; x: number; y: number };
 }
 
 /** Result handed to the ResultScene. */

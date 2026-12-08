@@ -26,6 +26,7 @@ export const TEX = {
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
+  splitling: 'splitling',
 } as const;
 
 /** The hero sheet is 8 frames of 32×32, laid out left to right. */
@@ -310,6 +311,59 @@ function drawWalker(ctx: Ctx): void {
   frame(32, 2, -1);
 }
 
+function drawSplitling(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+
+  // soft shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+  ctx.beginPath();
+  ctx.ellipse(16, 28, 10, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // wobbly blob body
+  ctx.fillStyle = '#34d399';
+  ctx.beginPath();
+  ctx.moveTo(4, 22);
+  ctx.quadraticCurveTo(3, 9, 16, 6);
+  ctx.quadraticCurveTo(29, 9, 28, 22);
+  ctx.quadraticCurveTo(27, 29, 16, 29);
+  ctx.quadraticCurveTo(5, 29, 4, 22);
+  ctx.closePath();
+  ctx.fill();
+
+  // highlight
+  ctx.fillStyle = '#a7f3d0';
+  ctx.beginPath();
+  ctx.ellipse(12, 12, 4, 3, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // inner nucleus dots that hint at it can split
+  ctx.fillStyle = 'rgba(7, 59, 46, 0.35)';
+  circle(ctx, 13, 20, 2.2);
+  ctx.fill();
+  circle(ctx, 19, 20, 2.2);
+  ctx.fill();
+
+  // eyes
+  ctx.fillStyle = '#ffffff';
+  circle(ctx, 12, 15, 3);
+  ctx.fill();
+  circle(ctx, 20, 15, 3);
+  ctx.fill();
+  ctx.fillStyle = '#0d1117';
+  circle(ctx, 12.8, 15.4, 1.3);
+  ctx.fill();
+  circle(ctx, 20.8, 15.4, 1.3);
+  ctx.fill();
+
+  // grin
+  ctx.strokeStyle = '#0d1117';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(16, 19, 3.4, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+}
+
 function drawHero(ctx: Ctx): void {
   const ink = '#241a12';
   const body = '#f7a83c';
@@ -440,6 +494,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
+  makeCanvas(scene, TEX.splitling, 32, 32, drawSplitling);
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);
     ctx.fillStyle = '#ffffff';

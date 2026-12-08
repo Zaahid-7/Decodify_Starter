@@ -15,11 +15,14 @@ import { TouchControls } from '@/ui/TouchControls';
 export class HudScene extends Phaser.Scene {
   private coinsText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
+  private splitsText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
+  /** Splitlings that burst into smaller ones this level. */
+  private splits = 0;
 
   constructor() {
     super(SCENES.HUD);
@@ -27,6 +30,7 @@ export class HudScene extends Phaser.Scene {
 
   create(data: { levelId?: string }): void {
     this.levelId = data.levelId ?? gameState.currentLevelId;
+    this.splits = 0;
     const level = getLevel(this.levelId);
 
     this.add
@@ -44,6 +48,12 @@ export class HudScene extends Phaser.Scene {
 
     this.scoreText = this.add
       .text(136, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+
+    // Splitling flourish: counts slimes that burst, flashes on each split.
+    this.splitsText = this.add
+      .text(300, 27, 'SPLITS 0', { fontFamily: GAME.MONO, fontSize: '14px', color: '#7ef2d0' })
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
@@ -94,6 +104,7 @@ export class HudScene extends Phaser.Scene {
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
+      bus.on('splitling:split', () => this.onSplitlingSplit()),
     );
 
     if (level?.hint) {
@@ -112,9 +123,20 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  /** Splitling event flourish: bump the counter and flash it. */
+  private onSplitlingSplit(): void {
+    this.splits += 1;
+    this.refreshStats();
+    this.tweens.killTweensOf(this.splitsText);
+    this.splitsText.setScale(1);
+    this.tweens.add({ targets: this.splitsText, scale: 1.3, duration: 110, yoyo: true });
+    this.showToast('Split! Stomp the smaller ones!');
+  }
+
   private refreshStats(): void {
     this.coinsText.setText(`${gameState.coins}`);
     this.scoreText.setText(`SCORE ${gameState.score}`);
+    this.splitsText.setText(`SPLITS ${this.splits}`);
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);

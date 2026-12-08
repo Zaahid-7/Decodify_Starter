@@ -4,10 +4,12 @@ import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
+import { playSfx, toggleMuted } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
 import type { Coin } from '@/entities/Coin';
 import type { Enemy } from '@/entities/Enemy';
+import { Splitling } from '@/entities/enemies/Splitling';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
@@ -183,6 +185,10 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-R', () => {
       if (!this.finished) this.scene.restart({ levelId: this.levelDef.id });
     });
+    this.input.keyboard?.on('keydown-M', () => {
+      const nowMuted = toggleMuted();
+      bus.emit('toast', { text: nowMuted ? 'Sound off (M to unmute)' : 'Sound on' });
+    });
     this.input.keyboard?.on('keydown-BACKTICK', () => {
       if (!this.tuning) this.tuning = new TuningPanel(this);
       this.tuning.toggle();
@@ -194,6 +200,7 @@ export class GameScene extends Phaser.Scene {
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
     gameState.addCoin();
+    playSfx('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
@@ -204,15 +211,19 @@ export class GameScene extends Phaser.Scene {
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
 
     if (stomping) {
+      const sfx: 'split' | 'pop' | 'stomp' =
+        enemy instanceof Splitling ? (enemy.willSplit ? 'split' : 'pop') : 'stomp';
       enemy.kill();
       player.bounce();
       gameState.addScore(enemy.points);
-      this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
+      playSfx(sfx);
+      this.burst(enemy.x, enemy.y, enemy instanceof Splitling ? 0x7ef2d0 : 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
       return;
     }
 
     if (!player.hurt(enemy.x, this.time.now)) return;
+    playSfx('hurt');
     this.burst(player.x, player.y, 0xff6b6b, 5);
     if (!gameState.loseLife()) this.gameOver();
   }
@@ -223,6 +234,7 @@ export class GameScene extends Phaser.Scene {
     if (player.body.velocity.y < -50 || !spring.canTrigger()) return;
     spring.trigger();
     player.springBounce();
+    playSfx('spring');
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
   }
 
@@ -233,6 +245,7 @@ export class GameScene extends Phaser.Scene {
     this.dying = true;
 
     this.player.kill();
+    playSfx('hurt');
     const alive = gameState.loseLife();
     this.cameras.main.shake(140, 0.009);
 
@@ -251,6 +264,7 @@ export class GameScene extends Phaser.Scene {
     if (this.finished || this.dying) return;
     this.finished = true;
 
+    playSfx('complete');
     this.player.body.setVelocity(0, 0);
     this.player.body.enable = false;
 

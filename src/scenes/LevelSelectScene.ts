@@ -98,10 +98,12 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
     const unlocked = save.isUnlocked(level.id);
-    const width = 230;
+    // Shrink cards + gaps when a world has more levels so everything fits.
+    const count = world.levels.length;
+    const gap = count > 3 ? 18 : 34;
+    const width = count > 3 ? Math.min(230, (GAME.WIDTH - 80 - gap * (count - 1)) / count) : 230;
     const height = 168;
-    const gap = 34;
-    const total = world.levels.length * width + (world.levels.length - 1) * gap;
+    const total = count * width + (count - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 
     const frame = this.add.rectangle(0, 0, width, height, 0x16202e, 0.92).setOrigin(0.5);

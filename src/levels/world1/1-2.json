@@ -228,6 +228,18 @@
        "The spring over there is faster than walking.",
        "I would not trust the keeper. I am the keeper."
      ]
-   }
+   },
+    {
+     "type": "npc.smith",
+     "x": 12,
+     "y": 14,
+     "name": "Zlatan",
+     "lines": [
+       "You made it past the pit.",
+       "The spring over there is faster than walking.",
+       "I would not trust the keeper. I am the keeper."
+     ]
+   },
+   { "type": "enemy.bouncer", "x": 40, "y": 14 }
   ]
 }

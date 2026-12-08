@@ -3,8 +3,9 @@ import { Coin } from '@/entities/Coin';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
+import { Splitling, SPLITLING_MAX_SIZE } from '@/entities/enemies/Splitling';
 import { Walker } from '@/entities/enemies/Walker';
-
+import { Bouncer } from '@/entities/enemies/Bouncer';
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
  * │  YOUR GAME LIVES HERE                                            │
@@ -44,11 +45,26 @@ registerEntity('npc.keeper', (scene, spec) => {
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
   });
 });
-
+registerEntity(
+  'npc.smith',
+  (scene, spec) =>
+    new Npc(scene, spec.x, spec.y, {
+      name: 'Smith',
+      lines: ['I fix things.', 'Mostly things I broke.'],
+    }),
+);
+registerEntity('enemy.bouncer', (scene, spec) => new Bouncer(scene, spec.x, spec.y));
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
 
+// Original mechanic: recursive splitting slime.
+//   { "type": "enemy.splitling", "x": 12, "y": 14, "size": 3 }
+registerEntity(
+  'enemy.splitling',
+  (scene, spec) =>
+    new Splitling(scene, spec.x, spec.y, Number(spec.size ?? SPLITLING_MAX_SIZE)),
+);
+
 // TODO(workshop): register your NPC here (challenge 1).
-// TODO(workshop): register your enemy here (challenge 2).
 // TODO(workshop): register your collectible here (challenge 6).
 //
 // One line each. The walkthroughs are in docs/CHALLENGES.md.
