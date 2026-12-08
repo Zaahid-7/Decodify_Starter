@@ -1,6 +1,7 @@
 import { registerEntity } from '@/core/Registry';
 import { TEX } from '@/core/textures';
 import { Coin } from '@/entities/Coin';
+import { CrumblingPlatform } from '@/entities/CrumblingPlatform';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
@@ -85,6 +86,12 @@ registerEntity('platform.moving', (scene, spec) => {
     dx: Number(spec.dx ?? 0),
     dy: Number(spec.dy ?? 0),
     speed: Number(spec.speed ?? 80),
+  });
+});
+
+registerEntity('platform.crumbling', (scene, spec) => {
+  return new CrumblingPlatform(scene, spec.x, spec.y, {
+    respawn: Number(spec.respawn ?? 0),
   });
 });
 

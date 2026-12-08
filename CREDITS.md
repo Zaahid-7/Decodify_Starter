@@ -30,6 +30,8 @@
   lava-glow, ash, and ember backdrop; basalt blocks (`tile-inferno*`).
 - **Themed enemies**: Orc, Goblin, Crystal Crawler, Ember Imp, plus
   Crystal/Ember Splitling variants — all generated procedurally, original art.
+- **Water hazards** (`water`, `water-top`) and **crumbling bridges**
+  (`crumble`): original procedural art, no external assets.
 - Existing `public/assets/` demo PNGs ship with the starter; untouched.
 - _Add your own art below with source URL + license._
 

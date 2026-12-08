@@ -5,6 +5,7 @@ import { TEX, tileTexturesForTheme } from '@/core/textures';
 import { levelHeight, levelWidth, kindForChar } from '@/data/legend';
 import { Spring } from '@/entities/Spring';
 import { Spikes } from '@/entities/Spikes';
+import { Water } from '@/entities/Water';
 import { tileCenter } from '@/utils/math';
 import type { GameScene } from '@/scenes/GameScene';
 import type { Goal } from '@/entities/Goal';
@@ -102,6 +103,12 @@ export class LevelManager {
             break;
           case 'spike':
             this.spawned.push(new Spikes(this.scene, px, py));
+            break;
+          case 'water':
+            // The top row of a pool gets the brighter surface texture.
+            this.spawned.push(
+              new Water(this.scene, px, py, this.kindAt(x, y - 1) !== 'water'),
+            );
             break;
           case 'spring':
             this.spawned.push(new Spring(this.scene, px, py));

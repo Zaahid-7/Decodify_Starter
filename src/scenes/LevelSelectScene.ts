@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { GAME, SCENES } from '@/config/game';
-import { resolveTheme } from '@/config/theme';
-import { createBackground } from '@/core/background';
 import { WORLDS, type World } from '@/levels/worlds';
 import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
 import type { LevelDef } from '@/types';
+
+/** The live preview always shows the opening level, whatever is selected. */
+const PREVIEW_LEVEL_ID = '1-1';
 
 interface Card {
   level: LevelDef;
@@ -27,8 +28,16 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
-    createBackground(this, theme, GAME.WIDTH);
+    this.cards = [];
+
+    // Level 1-1 plays passively behind the menu for a live, themed backdrop.
+    this.startPreview();
+
+    // Dark scrim so cards and labels stay readable over the gameplay preview.
+    this.add
+      .graphics()
+      .fillStyle(0x000000, 0.55)
+      .fillRect(0, 0, GAME.WIDTH, GAME.HEIGHT);
 
     this.add
       .text(GAME.WIDTH / 2, 64, 'Choose a Level', {
@@ -39,7 +48,7 @@ export class LevelSelectScene extends Phaser.Scene {
         stroke: '#1b2430',
         strokeThickness: 8,
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5, 0.5);
 
     this.add
       .text(GAME.WIDTH / 2, 106, 'Beat a level to unlock the next one', {
@@ -47,7 +56,7 @@ export class LevelSelectScene extends Phaser.Scene {
         fontSize: '16px',
         color: '#e6f0ff',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5, 0.5);
 
     let worldIndex = 0;
     for (const world of WORLDS) {
@@ -57,7 +66,7 @@ export class LevelSelectScene extends Phaser.Scene {
           fontSize: '14px',
           color: '#ffe9a8',
         })
-        .setOrigin(0.5);
+        .setOrigin(0.5, 0.5);
 
       world.levels.forEach((level, localIndex) => {
         this.createCard(world, level, localIndex, 168 + worldIndex * 210 + 108);
@@ -72,7 +81,7 @@ export class LevelSelectScene extends Phaser.Scene {
         '← →  select        ENTER  play        1-9  quick play        U  unlock all        ESC  back',
         { fontFamily: GAME.MONO, fontSize: '13px', color: '#dbe7ff' },
       )
-      .setOrigin(0.5);
+      .setOrigin(0.5, 0.5);
 
     this.select(0);
 
@@ -84,7 +93,10 @@ export class LevelSelectScene extends Phaser.Scene {
       save.unlockAll(WORLDS.flatMap((w) => w.levels.map((l) => l.id)));
       this.scene.restart();
     });
-    this.input.keyboard?.on('keydown-ESC', () => this.scene.start(SCENES.TITLE));
+    this.input.keyboard?.on('keydown-ESC', () => {
+      this.scene.stop(SCENES.GAME);
+      this.scene.start(SCENES.TITLE);
+    });
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       const match = /^Digit([1-9])$/.exec(event.code);
       if (!match) return;
@@ -94,6 +106,19 @@ export class LevelSelectScene extends Phaser.Scene {
         this.startSelected();
       }
     });
+  }
+
+  /**
+   * Start (or refresh) the passive 1-1 preview. `GameScene` recognises the
+   * `preview` flag and skips run state, HUD, input, and damage.
+   */
+  private startPreview(): void {
+    if (this.scene.isActive(SCENES.GAME) || this.scene.isPaused(SCENES.GAME)) {
+      this.scene.stop(SCENES.GAME);
+    }
+    this.scene.launch(SCENES.GAME, { levelId: PREVIEW_LEVEL_ID, preview: true });
+    // The menu must render above the preview.
+    this.scene.bringToTop(SCENES.LEVEL_SELECT);
   }
 
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
@@ -106,16 +131,18 @@ export class LevelSelectScene extends Phaser.Scene {
     const total = count * width + (count - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 
-    const frame = this.add.rectangle(0, 0, width, height, 0x16202e, 0.92).setOrigin(0.5);
+    const frame = this.add
+      .rectangle(0, 0, width, height, 0x16202e, 0.92)
+      .setOrigin(0.5, 0.5);
     frame.setStrokeStyle(2, 0xffffff, 0.2);
 
     const number = this.add
-      .text(0, -height / 2 + 8, level.id, {
+      .text(0, -height / 2 + 18, level.id, {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#9fb4cc',
       })
-      .setOrigin(0.5, 0);
+      .setOrigin(0.5, 0.5);
 
     const name = this.add
       .text(0, -22, level.name, {
@@ -125,7 +152,7 @@ export class LevelSelectScene extends Phaser.Scene {
         align: 'center',
         wordWrap: { width: width - 30 },
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5, 0.5);
 
     const best = save.bestFor(level.id);
     const stats = this.add
@@ -135,7 +162,7 @@ export class LevelSelectScene extends Phaser.Scene {
         color: '#b9c9dd',
         align: 'center',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5, 0.5);
 
     const badge = this.add
       .text(0, height / 2 - 26, unlocked ? 'PLAY' : 'LOCKED', {
@@ -144,7 +171,7 @@ export class LevelSelectScene extends Phaser.Scene {
         fontStyle: 'bold',
         color: unlocked ? '#7ef2d0' : '#c98a8a',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5, 0.5);
 
     const container = this.add.container(x, y, [frame, number, name, stats, badge]);
     container.setSize(width, height);
@@ -184,6 +211,8 @@ export class LevelSelectScene extends Phaser.Scene {
     }
 
     gameState.startRun(card.level.id);
+    // Drop the passive preview, then boot the same scene in active mode.
+    this.scene.stop(SCENES.GAME);
     this.scene.start(SCENES.GAME, { levelId: card.level.id });
   }
 }

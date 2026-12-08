@@ -12,7 +12,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Volcano Peak! Ember Splitlings and imps guard the caldera. Finish on the far ridge.",
+  "hint": "Volcano Peak! Ember Splitlings and imps guard the caldera. Cross the crumbling bridge before it drops.",
   "map": [
     "........................................................................",
     "........................................................................",
@@ -154,6 +154,18 @@
       "type": "enemy.imp",
       "x": 50,
       "y": 14
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 30,
+      "y": 13,
+      "respawn": 4
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 37,
+      "y": 14,
+      "respawn": 4
     }
   ]
 }

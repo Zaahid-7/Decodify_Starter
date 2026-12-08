@@ -21,7 +21,10 @@ export const TEX = {
   goal: 'goal',
   spring: 'spring',
   spike: 'spike',
+  water: 'water',
+  waterTop: 'water-top',
   platform: 'platform',
+  crumble: 'crumble',
   particle: 'particle',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
@@ -444,6 +447,55 @@ function drawSpike(ctx: Ctx): void {
   }
 }
 
+function drawWater(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+
+  const depth = ctx.createLinearGradient(0, 0, 0, 32);
+  depth.addColorStop(0, '#2a9fd6');
+  depth.addColorStop(0.55, '#1573b3');
+  depth.addColorStop(1, '#0b416f');
+  ctx.fillStyle = depth;
+  ctx.fillRect(0, 0, 32, 32);
+
+  // Slow highlight bands so a pool does not read as a flat blue rectangle.
+  ctx.strokeStyle = 'rgba(160, 240, 255, 0.28)';
+  ctx.lineWidth = 1;
+  for (let row = 9; row < 32; row += 11) {
+    ctx.beginPath();
+    for (let x = 0; x <= 32; x += 4) {
+      const y = row + Math.sin((x / 32) * Math.PI * 2 + row * 0.7) * 1.6;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Rising bubbles.
+  ctx.fillStyle = 'rgba(210, 250, 255, 0.42)';
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(4 + i * 8, 20 - (i % 2) * 5, 2, 2);
+  }
+}
+
+function drawWaterTop(ctx: Ctx): void {
+  drawWater(ctx);
+
+  // Brighter surface line + foam so the top of a pool reads at a glance.
+  ctx.fillStyle = 'rgba(8, 48, 84, 0.9)';
+  ctx.fillRect(0, 0, 32, 5);
+  ctx.strokeStyle = 'rgba(176, 244, 255, 0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 5);
+  ctx.quadraticCurveTo(8, 1, 16, 5);
+  ctx.quadraticCurveTo(24, 9, 32, 4);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(220, 252, 255, 0.8)';
+  ctx.fillRect(3, 4, 3, 2);
+  ctx.fillRect(11, 2, 2, 2);
+  ctx.fillRect(25, 6, 3, 2);
+}
+
 function drawSpring(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
   // base
@@ -480,6 +532,57 @@ function drawPlatform(ctx: Ctx): void {
     circle(ctx, x, 11, 2);
     ctx.fill();
   });
+}
+
+function drawCrumble(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 96, 24);
+
+  ctx.fillStyle = '#4a3a35';
+  rounded(ctx, 0, 2, 96, 18, 5);
+  ctx.fill();
+  ctx.fillStyle = '#6d564a';
+  ctx.fillRect(2, 3, 92, 5);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+  ctx.fillRect(2, 17, 92, 3);
+
+  // Fracture lines with a hot ember glow underneath.
+  ctx.strokeStyle = 'rgba(255, 150, 60, 0.85)';
+  ctx.lineWidth = 1.5;
+  const cracks: Array<Array<[number, number]>> = [
+    [
+      [12, 4],
+      [17, 10],
+      [14, 18],
+    ],
+    [
+      [34, 3],
+      [38, 9],
+      [33, 15],
+      [36, 19],
+    ],
+    [
+      [58, 4],
+      [54, 11],
+      [60, 16],
+    ],
+    [
+      [78, 3],
+      [74, 9],
+      [81, 14],
+      [77, 19],
+    ],
+  ];
+  for (const crack of cracks) {
+    ctx.beginPath();
+    crack.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.stroke();
+  }
+
+  // Chipped chunks along the underside.
+  ctx.fillStyle = '#3a2c28';
+  ctx.fillRect(10, 19, 4, 2);
+  ctx.fillRect(52, 19, 5, 2);
+  ctx.fillRect(84, 19, 3, 2);
 }
 
 /* ------------------------------------------------------------------- items */
@@ -1124,8 +1227,11 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileInfernoTop, 32, 32, drawInfernoTop);
   makeCanvas(scene, TEX.tileOneway, 32, 32, drawOneway);
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
+  makeCanvas(scene, TEX.water, 32, 32, drawWater);
+  makeCanvas(scene, TEX.waterTop, 32, 32, drawWaterTop);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
+  makeCanvas(scene, TEX.crumble, 96, 24, drawCrumble);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);

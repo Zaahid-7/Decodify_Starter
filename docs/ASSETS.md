@@ -38,8 +38,11 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `tile-inferno-top` | 32×32 | Volcano Peak charred crust with lava seam |
 | `tile-oneway` | 32×32  | One-way platforms                         |
 | `spike`       | 32×32  | Hazard tiles                              |
+| `water`       | 32×32  | Deep water hazard tile                    |
+| `water-top`   | 32×32  | Water surface tile with wave highlight    |
 | `spring`      | 32×32  | Bounce pads                               |
 | `platform`    | 96×24  | Moving platforms (3 tiles wide)           |
+| `crumble`     | 96×24  | Cracked crumbling bridge platform         |
 | `coin`        | 24×24  | Collectible                               |
 | `goal`        | 32×96  | Level exit, bottom-anchored               |
 | `npc`         | 32×32  | Friendly NPC                              |
@@ -135,10 +138,11 @@ the image under that key too. To avoid duplicate-key confusion, use a new key
 - **Tiles:** 32×32. The camera and collision grid assume this by default.
 - **Hero:** 32×32 per frame, 8 frames wide.
 - **Enemies:** 32×32 per frame; the walker uses 2 frames.
-- **Platform:** 96×24. A 3-tile platform reads well at this camera scale.
+- **Platforms:** 96×24. A 3-tile platform reads well at this camera scale;
+  moving and crumbling bridges share that footprint.
 - **Goal:** 32×96, anchored at its bottom.
 - **Coins:** 24×24.
-- **NPCs / springs / spikes:** 32×32.
+- **NPCs / springs / spikes / water:** 32×32.
 
 Guidelines:
 

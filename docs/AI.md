@@ -168,7 +168,7 @@ Schema:
 {
   "id": string, "world": number, "name": string, "theme": "meadow" | "cave" | "victory" | "fantasy" | "inferno",
   "playerStart": { "x": number, "y": number },
-  "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
+  "legend": { "#": "solid", "=": "oneway", "^": "spike", "~": "water", "S": "spring" },
   "map": string[],            // rectangular, same length every row, 40x13
   "objects": { "type": string, "x": number, "y": number, ... }[],
   "hint": string

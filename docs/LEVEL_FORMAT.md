@@ -93,17 +93,20 @@ Validation rules are enforced by `npm run validate`; see
 | `solid`  | `#`          | Solid on all sides.                        | Grass-topped dirt |
 | `oneway` | `=`          | Solid only from above. Jump up through it. | Thin platform     |
 | `spike`  | `^`          | No collision; kills on overlap.            | Spikes            |
+| `water`  | `~`          | No collision; kills on overlap.            | Water pool        |
 | `spring` | `S`          | No collision; launches the player upward.  | Bounce pad        |
 
 The character is yours to choose. `legend` is what gives it meaning, so you can
-use `X` for solid and `~` for spikes if that reads better to you.
+use `X` for solid, `v` for spikes, and `~` for water if that reads better to
+you.
 
 ```json
-"legend": { "X": "solid", "~": "spike" }
+"legend": { "X": "solid", "v": "spike", "~": "water" }
 ```
 
-`spike` and `spring` become real entities when the level is built, so they
-already behave correctly without object entries.
+`spike`, `water`, and `spring` become real entities when the level is built,
+so they already behave correctly without object entries. A water tile is a
+full-tile hazard; fill the bottom of a pit with `~` to make a lethal pool.
 
 ### Authoring tips
 
@@ -138,6 +141,7 @@ passed through untouched — that is how each type gets its own options.
 | `enemy.walker`    | —                   | Patrols, turns at walls and ledges. Stomp to defeat. |
 | `npc.keeper`      | `name`, `lines[]`   | Friendly NPC. Bumps into them to read dialogue.      |
 | `platform.moving` | `dx`, `dy`, `speed` | Glides back and forth. `dx`/`dy` are in tiles.       |
+| `platform.crumbling` | `respawn`        | Shakes, vanishes after the player steps on it, then returns after `respawn` seconds (`0` = forever). |
 
 Example with options:
 
@@ -153,6 +157,14 @@ Example with options:
 
 ```json
 { "type": "platform.moving", "x": 23, "y": 13, "dx": 5, "dy": 0, "speed": 90 }
+```
+
+Use `dy` for a vertical lift: `dx: 0` and a negative `dy` moves the platform
+upward. Crumbling platforms only collide from above:
+
+```json
+{ "type": "platform.moving", "x": 19, "y": 14, "dx": 0, "dy": -4, "speed": 60 }
+{ "type": "platform.crumbling", "x": 37, "y": 14, "respawn": 4 }
 ```
 
 ### Where an object sits

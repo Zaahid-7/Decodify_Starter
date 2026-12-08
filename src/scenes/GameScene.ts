@@ -14,6 +14,7 @@ import { playSfx, toggleMuted } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
 import type { Coin } from '@/entities/Coin';
+import { CrumblingPlatform } from '@/entities/CrumblingPlatform';
 import type { Enemy } from '@/entities/Enemy';
 import { Splitling } from '@/entities/enemies/Splitling';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
@@ -39,6 +40,8 @@ export interface WorldGroups {
 
 interface GameSceneData {
   levelId?: string;
+  /** Render a non-interactive level behind the level-select screen. */
+  preview?: boolean;
 }
 
 /**
@@ -56,6 +59,7 @@ export class GameScene extends Phaser.Scene {
 
   private finished = false;
   private dying = false;
+  private preview = false;
   private tuning?: TuningPanel;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
@@ -73,10 +77,12 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.levelDef = def;
+    this.preview = Boolean(data.preview);
     this.finished = false;
     this.dying = false;
     this.platformPrev.clear();
-    gameState.startLevel(def.id);
+    // A preview must not touch the live run state (coins/lives/level id).
+    if (!this.preview) gameState.startLevel(def.id);
     input.clearTransient();
 
     this.physics.world.gravity.y = TUNING.gravity;
@@ -118,23 +124,25 @@ export class GameScene extends Phaser.Scene {
     this.setupCamera();
     this.setupCollisions();
 
-    // HUD is a parallel scene so it never scrolls or fades with the camera.
-    this.scene.launch(SCENES.HUD, { levelId: def.id });
-    this.scene.bringToTop(SCENES.HUD);
+    if (!this.preview) {
+      // HUD is a parallel scene so it never scrolls or fades with the camera.
+      this.scene.launch(SCENES.HUD, { levelId: def.id });
+      this.scene.bringToTop(SCENES.HUD);
 
-    bus.emit('level:started', {
-      levelId: def.id,
-      name: def.name,
-      hint: def.hint,
-      lives: gameState.lives,
-      coins: gameState.coins,
-      score: gameState.score,
-    });
+      bus.emit('level:started', {
+        levelId: def.id,
+        name: def.name,
+        hint: def.hint,
+        lives: gameState.lives,
+        coins: gameState.coins,
+        score: gameState.score,
+      });
 
-    this.bindKeys();
+      this.bindKeys();
+    }
 
     this.events.once('shutdown', () => {
-      this.scene.stop(SCENES.HUD);
+      if (!this.preview) this.scene.stop(SCENES.HUD);
       this.tuning?.destroy();
       this.tuning = undefined;
     });
@@ -148,10 +156,13 @@ export class GameScene extends Phaser.Scene {
 
     if (this.finished || this.dying) return;
 
-    this.player.update(time, delta);
-    this.carryRiders();
-
-    if (this.player.y > this.level.heightPx + 120) this.killPlayer();
+    // The preview keeps enemies and physics alive, but the player stays idle
+    // and ignores level-select key presses.
+    if (!this.preview) {
+      this.player.update(time, delta);
+      this.carryRiders();
+      if (this.player.y > this.level.heightPx + 120) this.killPlayer();
+    }
   }
 
   /* ------------------------------------------------------------- setup */
@@ -167,12 +178,20 @@ export class GameScene extends Phaser.Scene {
   private setupCollisions(): void {
     this.physics.add.collider(this.player, this.level.solids);
     this.physics.add.collider(this.player, this.level.oneways);
-    this.physics.add.collider(this.player, this.groups.platforms);
+    this.physics.add.collider(this.player, this.groups.platforms, (_player, object) => {
+      // Crumbling platforms only collide from above, so reaching this callback
+      // means the player actually stepped on the bridge.
+      if (!this.preview && object instanceof CrumblingPlatform) object.stepOn();
+    });
 
     this.physics.add.collider(this.groups.enemies, this.level.solids);
     this.physics.add.collider(this.groups.enemies, this.level.oneways);
     this.physics.add.collider(this.groups.enemies, this.groups.platforms);
     this.physics.add.collider(this.groups.enemies, this.groups.enemies);
+
+    // Preview: scenery and patrols only — no pickups, damage, dialogue,
+    // springs, or goal triggers.
+    if (this.preview) return;
 
     this.physics.add.overlap(this.player, this.groups.coins, (_p, object) => {
       this.handleCoin(object as Coin);

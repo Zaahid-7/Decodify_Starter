@@ -10,7 +10,7 @@
   "legend": {
     "#": "solid"
   },
-  "hint": "Crystal Cavern! Stomp crystal Splitlings: big ones split, small ones pop.",
+  "hint": "Crystal Cavern! Ride the vertical lifts over the pits, and stomp crystal Splitlings before they swarm.",
   "map": [
     "................................................................",
     "................................................................",
@@ -153,6 +153,22 @@
       "type": "enemy.crystal",
       "x": 58,
       "y": 14
+    },
+    {
+      "type": "platform.moving",
+      "x": 19,
+      "y": 14,
+      "dx": 0,
+      "dy": -4,
+      "speed": 60
+    },
+    {
+      "type": "platform.moving",
+      "x": 39.5,
+      "y": 14,
+      "dx": 0,
+      "dy": -4,
+      "speed": 70
     }
   ]
 }
