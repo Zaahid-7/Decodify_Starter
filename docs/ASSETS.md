@@ -1,12 +1,14 @@
 # Assets and art
 
-The starter ships with **zero external asset files**. Every texture is drawn at
-boot with the Canvas 2D API in `src/core/textures.ts`. That means:
+The starter ships with **no third-party external asset files**. Most textures
+are drawn at boot with the Canvas 2D API in `src/core/textures.ts`; the original
+**Brick Hero** (`public/assets/lego-hero.png`, 8 frames of 32×32, key
+`lego-hero`) is a generated PNG selected in `PLAYER_SPEC`. That means:
 
-- `npm install` cannot fail on a missing image;
+- `npm install` cannot fail on a missing third-party image;
 - there are no licenses to audit;
 - the whole game is one `git clone` with no downloads;
-- recolouring the game is a code edit, not a Photoshop session.
+- recolouring generated art is a code edit, not a Photoshop session.
 
 It also means the art is deliberately simple. It is a placeholder with
 personality, not a final art pass.
@@ -35,7 +37,8 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `npc`         | 32×32  | Friendly NPC                              |
 | `walker`      | 64×32  | Enemy strip: 2 frames of 32×32            |
 | `splitling`   | 32×32  | Splitting slime (original); tinted per size |
-| `hero`        | 256×32 | Player strip: 8 frames of 32×32           |
+| `lego-hero`   | 256×32 | Brick Hero: 8 frames of 32×32             |
+| `hero`        | 256×32 | Generated fallback hero strip             |
 | `particle`    | 8×8    | Burst particles                           |
 
 ### The hero frame contract

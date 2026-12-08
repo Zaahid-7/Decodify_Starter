@@ -35,6 +35,8 @@ export interface LevelDef {
   name: string;
   /** Visual theme. Defaults to `meadow`. */
   theme?: ThemeName;
+  /** Optional per-level hero spritesheet key; must contain the standard 8 frames. */
+  heroTexture?: string;
   /** Optional override; defaults to GAME.TILE_SIZE (32). */
   tileSize?: number;
   /** Where the player appears, in tile units. */
@@ -49,7 +51,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'victory';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'victory' | 'fantasy';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {

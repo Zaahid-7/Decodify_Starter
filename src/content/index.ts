@@ -3,9 +3,10 @@ import { Coin } from '@/entities/Coin';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
+import { Bouncer } from '@/entities/enemies/Bouncer';
+import { Orc } from '@/entities/enemies/Orc';
 import { Splitling, SPLITLING_MAX_SIZE } from '@/entities/enemies/Splitling';
 import { Walker } from '@/entities/enemies/Walker';
-import { Bouncer } from '@/entities/enemies/Bouncer';
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
  * │  YOUR GAME LIVES HERE                                            │
@@ -25,6 +26,8 @@ import { Bouncer } from '@/entities/enemies/Bouncer';
 registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
 
 registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
+
+registerEntity('enemy.orc', (scene, spec) => new Orc(scene, spec.x, spec.y));
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 

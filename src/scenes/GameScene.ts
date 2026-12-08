@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
-import { createBackground } from '@/core/background';
+import { createBackground, createFantasyBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { playSfx, toggleMuted } from '@/core/sfx';
 import { TEX } from '@/core/textures';
@@ -76,7 +76,9 @@ export class GameScene extends Phaser.Scene {
     this.physics.world.gravity.y = TUNING.gravity;
 
     const theme = resolveTheme(def.theme);
-    createBackground(this, theme, (def.map[0]?.length ?? 0) * GAME.TILE_SIZE);
+    const widthPx = (def.map[0]?.length ?? 0) * GAME.TILE_SIZE;
+    if (def.theme === 'fantasy') createFantasyBackground(this, theme, widthPx);
+    else createBackground(this, theme, widthPx);
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
@@ -91,7 +93,7 @@ export class GameScene extends Phaser.Scene {
     this.level.build();
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
-    this.player = createPlayer(this, spawn.x, spawn.y);
+    this.player = createPlayer(this, spawn.x, spawn.y, def.heroTexture);
 
     this.setupCamera();
     this.setupCollisions();

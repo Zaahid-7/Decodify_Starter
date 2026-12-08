@@ -1,3 +1,4 @@
+import { applyHeroAnimations } from '@/core/animations';
 import { Player } from '@/entities/Player';
 import type { GameScene } from '@/scenes/GameScene';
 
@@ -32,8 +33,8 @@ export interface PlayerSpec {
 }
 
 export const PLAYER_SPEC: PlayerSpec = {
-  // TODO(workshop): change this to your own spritesheet key (challenge 4).
-  texture: 'hero',
+  // Original "Brick Hero": generated Lego-style minifig spritesheet.
+  texture: 'lego-hero',
   body: { width: 16, height: 24, offsetX: 8, offsetY: 5 },
   anims: {
     idle: [0],
@@ -46,7 +47,13 @@ export const PLAYER_SPEC: PlayerSpec = {
 };
 
 /** Swap this for your own subclass to change how the hero moves. */
-export function createPlayer(scene: GameScene, x: number, y: number): Player {
+export function createPlayer(scene: GameScene, x: number, y: number, heroTexture?: string): Player {
+  const requested = heroTexture ?? PLAYER_SPEC.texture;
+  const texture = scene.textures.exists(requested) ? requested : PLAYER_SPEC.texture;
+  const spec = { ...PLAYER_SPEC, texture };
+
+  applyHeroAnimations(scene, spec);
+
   // TODO(workshop): return your own Player subclass here (challenge 8).
-  return new Player(scene, x, y, PLAYER_SPEC);
+  return new Player(scene, x, y, spec);
 }

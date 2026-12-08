@@ -57,7 +57,7 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 
 - **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
 - **1-3 "Splitting Slimes"** and **1-4 "Brood Cavern"**, teaching the original **Splitling** mechanic.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
+- **Procedural canvas art** in `src/core/textures.ts`, original **Brick Hero** + **Knight Hero** + **Orc** PNG art, custom fantasy backgrounds, plus ready-to-load PNG examples in `public/assets/`.
 - **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
 - **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
 - **Unit and E2E tests** via Vitest and Playwright (`tests/`).
@@ -105,9 +105,12 @@ events, recursion tests.
 
 ### Assets and credits
 
-No external or licensed assets were added; art remains generated canvas, sound
-synthesized in code, no new fonts. Pre-existing `public/assets/` PNG examples
-untouched. Credits ledger: [CREDITS.md](CREDITS.md).
+No external or licensed third-party assets were added; art remains original
+procedural/generated work, sound synthesized in code, no new fonts. Original
+**Brick Hero** Lego-style PNG hero `public/assets/lego-hero.png`, 8×32×32,
+registered `lego-hero`, selected in `PLAYER_SPEC`. Pre-existing
+`public/assets/` PNG examples untouched. Credits ledger:
+[CREDITS.md](CREDITS.md).
 
 **Drop-in art (add files under `public/` any time):** `public/assets/foo.png`
 is served as `assets/foo.png`. Preload a *new* key in `PreloadScene`, then

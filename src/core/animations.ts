@@ -6,6 +6,22 @@ import type { PlayerSpec } from '@/content/player';
  * Animation definitions, built from the player spec so that swapping the hero
  * sheet is a data change rather than a code change.
  */
+export const HERO_ANIMATION_KEYS = [
+  'player-idle',
+  'player-run',
+  'player-jump',
+  'player-fall',
+  'player-hurt',
+] as const;
+
+/** Point the shared hero animations at another 8-frame spritesheet. */
+export function applyHeroAnimations(scene: Phaser.Scene, spec: PlayerSpec): void {
+  for (const key of HERO_ANIMATION_KEYS) {
+    if (scene.anims.exists(key)) scene.anims.remove(key);
+  }
+  registerAnimations(scene, spec);
+}
+
 export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void {
   const frames = (indices: number[]) => indices.map((frame) => ({ key: spec.texture, frame }));
 
@@ -23,6 +39,17 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
       { key: TEX.walker, frame: 1 },
     ],
     6,
+    -1,
+  );
+
+  create(
+    scene,
+    'orc-walk',
+    [
+      { key: 'orc', frame: 0 },
+      { key: 'orc', frame: 1 },
+    ],
+    7,
     -1,
   );
 }

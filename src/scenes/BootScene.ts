@@ -39,6 +39,22 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // Original "Brick Hero": generated Lego-style minifig, 8-frame 32×32 strip.
+    this.load.spritesheet('lego-hero', 'assets/lego-hero.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+
+    // Original per-level heroes + mythical villains.
+    this.load.spritesheet('knight-hero', 'assets/knight-hero.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+    this.load.spritesheet('orc', 'assets/orc.png', {
+      frameWidth: 32,
+      frameHeight: 32,
+    });
+
     // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
     // them before drawing your own (see docs/CHARACTERS.md).
     // this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
