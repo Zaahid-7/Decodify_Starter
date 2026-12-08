@@ -37,8 +37,8 @@ registerEntity(
   'enemy.goblin',
   (scene, spec) =>
     new ThemeEnemy(scene, spec.x, spec.y, {
-      texture: TEX.goblin,
-      animation: 'goblin-walk',
+      texture: spec.texture === TEX.goblinCyber ? TEX.goblinCyber : TEX.goblin,
+      animation: spec.texture === TEX.goblinCyber ? 'goblin-cyber-walk' : 'goblin-walk',
       speed: 68,
       points: 120,
       bodyWidth: 24,
@@ -52,8 +52,8 @@ registerEntity(
   'enemy.crystal',
   (scene, spec) =>
     new ThemeEnemy(scene, spec.x, spec.y, {
-      texture: TEX.crystalCrawler,
-      animation: 'crystal-walk',
+      texture: spec.texture === TEX.crystalCrawlerCyber ? TEX.crystalCrawlerCyber : TEX.crystalCrawler,
+      animation: spec.texture === TEX.crystalCrawlerCyber ? 'crystal-cyber-walk' : 'crystal-walk',
       speed: 50,
       points: 140,
       bodyWidth: 26,
@@ -102,15 +102,22 @@ registerEntity('npc.keeper', (scene, spec) => {
     // Optional: `"texture": "npc-smith"` in level JSON after preloading
     // `assets/npc-smith.png`. See docs/CHARACTERS.md.
     texture: typeof spec.texture === 'string' ? spec.texture : undefined,
+    grantsDash: Boolean(spec.grantsDash),
   });
 });
 registerEntity(
   'npc.smith',
-  (scene, spec) =>
-    new Npc(scene, spec.x, spec.y, {
-      name: 'Smith',
-      lines: ['I fix things.', 'Mostly things I broke.'],
-    }),
+  (scene, spec) => {
+    const grantsDash = Boolean(spec.grantsDash);
+    return new Npc(scene, spec.x, spec.y, {
+      name: grantsDash ? String(spec.name ?? 'Ghost // Runner') : 'Smith',
+      texture: grantsDash && typeof spec.texture === 'string' ? spec.texture : undefined,
+      lines: grantsDash && Array.isArray(spec.lines)
+        ? spec.lines.map(String)
+        : ['I fix things.', 'Mostly things I broke.'],
+      grantsDash,
+    });
+  },
 );
 registerEntity(
   'enemy.bouncer',

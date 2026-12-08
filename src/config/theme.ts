@@ -7,6 +7,14 @@ import type { Theme, ThemeName } from '@/types';
  * Add a theme here and it is instantly usable in any level JSON.
  */
 export const THEMES: Record<ThemeName, Theme> = {
+  cyberpunk: {
+    label: 'NEON DISTRICT',
+    sky: 0x080817,
+    hillFar: 0x17132e,
+    hillNear: 0x101326,
+    cloud: 0xff3fbd,
+    accent: 0x35f2ff,
+  },
   // TODO(workshop): add your own theme here (challenge 7).
   meadow: {
     sky: 0x7dc4e8,

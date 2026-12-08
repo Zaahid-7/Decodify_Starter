@@ -8,6 +8,8 @@ export interface NpcOptions {
   lines: string[];
   /** Optional texture key. Defaults to the built-in robot. */
   texture?: string;
+  /** This NPC teaches and grants the dash upgrade when approached. */
+  grantsDash?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.StaticBody;
 
   readonly npcName: string;
+  grantsDash: boolean;
   private lines: string[];
   private lineIndex = 0;
   private nextTalkAt = 0;
@@ -29,6 +32,7 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
   constructor(scene: GameScene, x: number, y: number, options: NpcOptions) {
     super(scene, x, y, options.texture ?? TEX.npc);
     this.npcName = options.name;
+    this.grantsDash = Boolean(options.grantsDash);
     this.lines = options.lines.length > 0 ? options.lines : ['...'];
 
     scene.add.existing(this);

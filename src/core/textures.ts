@@ -15,8 +15,11 @@ import { seededRandom } from '@/utils/math';
 
 export const TEX = {
   hero: 'hero',
+  heroCyber: 'hero-cyber',
   walker: 'walker',
   npc: 'npc',
+  npcFixer: 'npc-fixer',
+  npcMechanic: 'npc-mechanic',
   coin: 'coin',
   goal: 'goal',
   spring: 'spring',
@@ -36,8 +39,12 @@ export const TEX = {
   tileCrystalTop: 'tile-crystal-top',
   tileInferno: 'tile-inferno',
   tileInfernoTop: 'tile-inferno-top',
+  tileCyber: 'tile-cyber',
+  tileCyberTop: 'tile-cyber-top',
   goblin: 'goblin',
+  goblinCyber: 'goblin-cyber',
   crystalCrawler: 'crystal-crawler',
+  crystalCrawlerCyber: 'crystal-crawler-cyber',
   emberImp: 'ember-imp',
   splitlingCrystal: 'splitling-crystal',
   splitlingEmber: 'splitling-ember',
@@ -409,6 +416,26 @@ function drawInfernoTop(ctx: Ctx): void {
   }
 }
 
+/** Night-city alloy panels with luminous circuit seams. */
+function drawCyberTile(ctx: Ctx): void {
+  ctx.fillStyle = '#101426'; ctx.fillRect(0, 0, 32, 32);
+  ctx.fillStyle = '#1b2037';
+  ctx.fillRect(1, 1, 14, 6); ctx.fillRect(17, 1, 14, 6);
+  ctx.fillRect(1, 9, 14, 6); ctx.fillRect(17, 9, 14, 6);
+  ctx.fillRect(1, 17, 14, 6); ctx.fillRect(17, 17, 14, 6);
+  ctx.fillRect(1, 25, 14, 6); ctx.fillRect(17, 25, 14, 6);
+  ctx.fillStyle = 'rgba(53,242,255,.7)'; ctx.fillRect(3, 2, 8, 1); ctx.fillRect(22, 10, 7, 1);
+  ctx.fillStyle = 'rgba(255,63,189,.65)'; ctx.fillRect(12, 18, 2, 4); ctx.fillRect(20, 26, 8, 1);
+  drawMortarEdge(ctx, '#080b17');
+}
+function drawCyberTop(ctx: Ctx): void {
+  drawCyberTile(ctx);
+  ctx.fillStyle = '#101426'; ctx.fillRect(0, 0, 32, 8);
+  ctx.fillStyle = '#242b47'; ctx.fillRect(0, 0, 32, 5);
+  ctx.fillStyle = '#35f2ff'; ctx.fillRect(0, 0, 32, 2);
+  ctx.fillStyle = '#ff3fbd'; ctx.fillRect(5, 5, 8, 1); ctx.fillRect(22, 5, 5, 1);
+}
+
 function drawOneway(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
   ctx.fillStyle = '#c98a4b';
@@ -636,6 +663,44 @@ function drawGoal(ctx: Ctx): void {
   ctx.fill();
 }
 
+function drawCyberNpc(ctx: Ctx, variant = 0): void {
+  const coat = variant === 1 ? '#1b3442' : '#21243c';
+  const trim = variant === 2 ? '#ffd166' : '#ff3fbd';
+  ctx.clearRect(0, 0, 32, 32);
+  // Cyberpunk street tech: hood, face display, cyan data stripe.
+  ctx.strokeStyle = '#35f2ff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(16, 7);
+  ctx.lineTo(16, 3);
+  ctx.stroke();
+  circle(ctx, 16, 3, 2);
+  ctx.fillStyle = '#ff3fbd';
+  ctx.fill();
+  // body
+  ctx.fillStyle = coat;
+  rounded(ctx, 7, 7, 18, 20, 7);
+  ctx.fill();
+  ctx.fillStyle = trim;
+  rounded(ctx, 9, 8, 14, 8, 5);
+  ctx.fill();
+  // visor
+  ctx.fillStyle = '#122030';
+  rounded(ctx, 9, 14, 14, 7, 3);
+  ctx.fill();
+  ctx.fillStyle = variant === 1 ? '#ff3fbd' : '#35f2ff';
+  circle(ctx, 13, 17, 1.6);
+  ctx.fill();
+  circle(ctx, 19, 17, 1.6);
+  ctx.fill();
+  // feet
+  ctx.fillStyle = '#101426';
+  rounded(ctx, 8, 26, 6, 4, 2);
+  ctx.fill();
+  rounded(ctx, 18, 26, 6, 4, 2);
+  ctx.fill();
+}
+
 function drawNpc(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
   // antenna
@@ -709,6 +774,85 @@ function drawWalker(ctx: Ctx): void {
 }
 
 /** Victory Day enemy: a red-and-green banner goblin. */
+function drawCyberGoblin(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+
+  const frame = (ox: number, bob: number, footShift: number) => {
+    const top = 8 + bob;
+
+    // feet
+    ctx.fillStyle = '#121529';
+    rounded(ctx, ox + 8 + footShift, 27, 7, 4, 2);
+    ctx.fill();
+    rounded(ctx, ox + 18 - footShift, 27, 7, 4, 2);
+    ctx.fill();
+
+    // tunic
+    ctx.fillStyle = '#20253b';
+    rounded(ctx, ox + 7, top + 9, 18, 13, 5);
+    ctx.fill();
+    ctx.fillStyle = '#12182b';
+    rounded(ctx, ox + 7, top + 18, 18, 4, 3);
+    ctx.fill();
+    ctx.fillStyle = '#35f2ff';
+    ctx.fillRect(ox + 7, top + 12, 18, 3);
+
+    // arms
+    ctx.fillStyle = '#343a56';
+    rounded(ctx, ox + 4, top + 11, 4, 8, 2);
+    ctx.fill();
+    rounded(ctx, ox + 24, top + 11, 4, 8, 2);
+    ctx.fill();
+
+    // head + ears
+    ctx.fillStyle = '#4a3957';
+    circle(ctx, ox + 16, top + 7, 7);
+    ctx.fill();
+    ctx.fillStyle = '#343a56';
+    ctx.beginPath();
+    ctx.moveTo(ox + 9, top + 5);
+    ctx.lineTo(ox + 3, top + 2);
+    ctx.lineTo(ox + 9, top + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(ox + 23, top + 5);
+    ctx.lineTo(ox + 29, top + 2);
+    ctx.lineTo(ox + 23, top + 9);
+    ctx.closePath();
+    ctx.fill();
+
+    // red hood
+    ctx.fillStyle = '#ff3fbd';
+    ctx.beginPath();
+    ctx.arc(ox + 16, top + 5, 7, Math.PI, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ff9be1';
+    ctx.fillRect(ox + 9, top + 4, 14, 1);
+
+    // eyes + tusks
+    ctx.fillStyle = '#35f2ff';
+    circle(ctx, ox + 13, top + 8, 2);
+    ctx.fill();
+    circle(ctx, ox + 19, top + 8, 2);
+    ctx.fill();
+    ctx.fillStyle = '#080817';
+    circle(ctx, ox + 13.5, top + 8.3, 0.9);
+    ctx.fill();
+    circle(ctx, ox + 19.5, top + 8.3, 0.9);
+    ctx.fill();
+    ctx.fillStyle = '#f8fbff';
+    ctx.fillRect(ox + 12, top + 11, 2, 2);
+    ctx.fillRect(ox + 18, top + 11, 2, 2);
+    ctx.fillStyle = '#101b12';
+    ctx.fillRect(ox + 14, top + 11, 4, 1);
+  };
+
+  frame(0, 0, 1);
+  frame(32, 1, -1);
+}
+
 function drawGoblin(ctx: Ctx): void {
   ctx.clearRect(0, 0, 64, 32);
 
@@ -789,6 +933,71 @@ function drawGoblin(ctx: Ctx): void {
 }
 
 /** Crystal Cavern enemy: a crystal-backed crawler. */
+function drawCyberCrystalCrawler(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+
+  const frame = (ox: number, legShift: number) => {
+    // legs
+    ctx.strokeStyle = '#ff3fbd';
+    ctx.lineWidth = 2;
+    for (const [x, dx] of [
+      [9, legShift],
+      [14, -legShift],
+      [19, legShift],
+      [24, -legShift],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(ox + x, 21);
+      ctx.lineTo(ox + x + dx, 28);
+      ctx.stroke();
+    }
+
+    // crystal spines
+    const spines: Array<[number, number, number]> = [
+      [8, 13, 2.5],
+      [13, 7, 3],
+      [19, 9, 3],
+      [24, 14, 2.5],
+    ];
+    for (const [x, top, half] of spines) {
+      ctx.fillStyle = '#ff3fbd';
+      ctx.beginPath();
+      ctx.moveTo(ox + x - half, 18);
+      ctx.lineTo(ox + x, top);
+      ctx.lineTo(ox + x + half, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.fillRect(ox + x, top + 2, 1, 5);
+    }
+
+    // body
+    ctx.fillStyle = '#171d32';
+    ctx.beginPath();
+    ctx.ellipse(ox + 16, 20, 11, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#26324a';
+    ctx.beginPath();
+    ctx.ellipse(ox + 14, 18, 7, 4, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // eyes
+    ctx.fillStyle = '#35f2ff';
+    circle(ctx, ox + 11, 19, 2);
+    ctx.fill();
+    circle(ctx, ox + 19, 19, 2);
+    ctx.fill();
+    ctx.fillStyle = '#080817';
+    circle(ctx, ox + 11.4, 19.3, 0.9);
+    ctx.fill();
+    circle(ctx, ox + 19.4, 19.3, 0.9);
+    ctx.fill();
+  };
+
+  frame(0, 1);
+  frame(32, -1);
+}
+
 function drawCrystalCrawler(ctx: Ctx): void {
   ctx.clearRect(0, 0, 64, 32);
 
@@ -1076,6 +1285,121 @@ function drawEmberSplitling(ctx: Ctx): void {
   drawSlime(ctx, SLIME_COLORS.ember);
 }
 
+function drawCyberHero(ctx: Ctx): void {
+  const ink = '#090d1c';
+  const body = '#21243c';
+  const bodyDark = '#111629';
+  const scarf = '#ff3fbd';
+  const shoe = '#090d1c';
+
+  const drawFrame = (index: number) => {
+    const ox = index * HERO_FRAME_SIZE;
+    ctx.save();
+    ctx.clearRect(ox, 0, 32, 32);
+
+    const isRun = index >= 1 && index <= 4;
+    const phase = isRun ? index - 1 : 0;
+    const bob = isRun && phase % 2 === 1 ? 1 : 0;
+    const hurt = index === 7;
+
+    let footA = 26;
+    let footB = 26;
+    let offA = -6;
+    let offB = 2;
+
+    if (isRun) {
+      const swing = [0, 2, 0, -2][phase] ?? 0;
+      const lift = [0, 1, 0, 1][phase] ?? 0;
+      offA = -6 + swing;
+      offB = 2 - swing;
+      footA = 26 - lift;
+      footB = 26 - (1 - lift);
+    } else if (index === 5) {
+      // jump: feet tucked
+      footA = 24;
+      footB = 24;
+      offA = -5;
+      offB = 1;
+    } else if (index === 6) {
+      // fall: feet spread
+      offA = -8;
+      offB = 4;
+    } else if (hurt) {
+      footA = 25;
+      footB = 25;
+      offA = -8;
+      offB = 4;
+    }
+
+    // shoes
+    ctx.fillStyle = shoe;
+    rounded(ctx, ox + 16 + offA, footA, 6, 4, 2);
+    ctx.fill();
+    rounded(ctx, ox + 16 + offB, footB, 6, 4, 2);
+    ctx.fill();
+
+    // courier jacket and luminous chest harness
+    ctx.fillStyle = body;
+    rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
+    ctx.fill();
+    ctx.fillStyle = bodyDark;
+    rounded(ctx, ox + 8, 21 + bob, 16, 6, 5);
+    ctx.fill();
+    ctx.fillStyle = '#35f2ff';
+    ctx.fillRect(ox + 10, 10 + bob, 2, 9);
+    ctx.fillRect(ox + 20, 19 + bob, 3, 2);
+
+    // scarf
+    ctx.fillStyle = scarf;
+    rounded(ctx, ox + 8, 16 + bob, 16, 4, 2);
+    ctx.fill();
+    ctx.fillRect(ox + 21, 18 + bob, 5, 3);
+
+    // eyes
+    ctx.fillStyle = '#111629';
+    rounded(ctx, ox + 10, 10 + bob, 12, 6, 2); ctx.fill();
+    ctx.fillStyle = '#35f2ff';
+    ctx.fillRect(ox + 12, 12 + bob, 3, 2); ctx.fillRect(ox + 18, 12 + bob, 2, 2);
+
+    if (hurt) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      [13, 20].forEach((x) => {
+        ctx.beginPath();
+        ctx.moveTo(ox + x - 1.6, 11 + bob);
+        ctx.lineTo(ox + x + 1.6, 14.2 + bob);
+        ctx.moveTo(ox + x + 1.6, 11 + bob);
+        ctx.lineTo(ox + x - 1.6, 14.2 + bob);
+        ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = '#f8fbff';
+    }
+
+    // arms
+    ctx.fillStyle = body;
+    if (index === 5) {
+      rounded(ctx, ox + 5, 10 + bob, 4, 8, 2);
+      ctx.fill();
+    } else {
+      rounded(ctx, ox + 5, 15 + bob, 4, 7, 2);
+      ctx.fill();
+      rounded(ctx, ox + 23, 15 + bob, 4, 7, 2);
+      ctx.fill();
+    }
+
+    // outline
+    ctx.strokeStyle = 'rgba(36, 26, 18, 0.55)';
+    ctx.lineWidth = 1;
+    rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
+    ctx.stroke();
+
+    ctx.restore();
+  };
+
+  for (let i = 0; i < HERO_FRAME_COUNT; i++) drawFrame(i);
+}
+
 function drawHero(ctx: Ctx): void {
   const ink = '#241a12';
   const body = '#f7a83c';
@@ -1201,6 +1525,8 @@ function drawHero(ctx: Ctx): void {
  */
 export function tileTexturesForTheme(theme?: string): { top: string; body: string } {
   switch (theme) {
+    case 'cyberpunk':
+      return { top: TEX.tileCyberTop, body: TEX.tileCyber };
     case 'fantasy':
       return { top: TEX.tileStoneTop, body: TEX.tileStone };
     case 'victory':
@@ -1225,6 +1551,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileCrystalTop, 32, 32, drawCrystalTop);
   makeCanvas(scene, TEX.tileInferno, 32, 32, drawInfernoTile);
   makeCanvas(scene, TEX.tileInfernoTop, 32, 32, drawInfernoTop);
+  makeCanvas(scene, TEX.tileCyber, 32, 32, drawCyberTile);
+  makeCanvas(scene, TEX.tileCyberTop, 32, 32, drawCyberTop);
   makeCanvas(scene, TEX.tileOneway, 32, 32, drawOneway);
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
   makeCanvas(scene, TEX.water, 32, 32, drawWater);
@@ -1235,9 +1563,13 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
+  makeCanvas(scene, TEX.npcFixer, 32, 32, (ctx) => drawCyberNpc(ctx, 1));
+  makeCanvas(scene, TEX.npcMechanic, 32, 32, (ctx) => drawCyberNpc(ctx, 2));
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
   makeCanvas(scene, TEX.goblin, 64, 32, drawGoblin);
+  makeCanvas(scene, TEX.goblinCyber, 64, 32, drawCyberGoblin);
   makeCanvas(scene, TEX.crystalCrawler, 64, 32, drawCrystalCrawler);
+  makeCanvas(scene, TEX.crystalCrawlerCyber, 64, 32, drawCyberCrystalCrawler);
   makeCanvas(scene, TEX.emberImp, 64, 32, drawEmberImp);
   makeCanvas(scene, TEX.splitling, 32, 32, drawSplitling);
   makeCanvas(scene, TEX.splitlingCrystal, 32, 32, drawCrystalSplitling);
@@ -1252,7 +1584,11 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.hero, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {
     drawHero(ctx);
   });
+  makeCanvas(scene, TEX.heroCyber, HERO_FRAME_SIZE * HERO_FRAME_COUNT, HERO_FRAME_SIZE, (ctx) => {
+    drawCyberHero(ctx);
+  });
   addStripFrames(scene, TEX.hero, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
+  addStripFrames(scene, TEX.heroCyber, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
 
   addStripFrames(scene, TEX.walker, 2, 32);
   addStripFrames(scene, TEX.goblin, 2, 32);

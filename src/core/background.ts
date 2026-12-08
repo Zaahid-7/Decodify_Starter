@@ -2,6 +2,52 @@ import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import type { Theme } from '@/types';
 
+/** Rain-soaked megacity skyline with layered neon towers and signal haze. */
+export function createCyberpunkBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
+  scene.cameras.main.setBackgroundColor(theme.sky);
+  const span = widthPx + GAME.WIDTH * 2;
+  const stars = scene.add.graphics().setScrollFactor(0.02).setDepth(DEPTH.clouds - 2);
+  stars.fillStyle(0x9fefff, 0.65);
+  let seed = 31;
+  for (let i = 0; i < 100; i++) {
+    seed = (seed * 37 + 17) % 997;
+    const x = (seed / 997) * span;
+    seed = (seed * 37 + 17) % 997;
+    stars.fillRect(x, (seed / 997) * GAME.HEIGHT * 0.55, i % 9 === 0 ? 2 : 1, 2);
+  }
+  const moon = scene.add.graphics().setScrollFactor(0.04).setDepth(DEPTH.hills - 1);
+  moon.fillStyle(0xff3fbd, 0.16); moon.fillCircle(GAME.WIDTH - 190, 108, 74);
+  moon.fillStyle(0xff4fca, 0.82); moon.fillCircle(GAME.WIDTH - 190, 108, 42);
+  moon.fillStyle(theme.sky, 0.7); moon.fillRect(GAME.WIDTH - 240, 100, 100, 16);
+
+  const far = scene.add.graphics().setScrollFactor(0.18).setDepth(DEPTH.hills);
+  let building = 0;
+  for (let x = -50; x < span; x += 38 + ((building * 17) % 35), building++) {
+    const h = 80 + ((building * 47) % 170);
+    const w = 24 + ((building * 11) % 26);
+    far.fillStyle(building % 3 === 0 ? 0x21153b : 0x11182f, 1);
+    far.fillRect(x, GAME.HEIGHT - h, w, h + 30);
+    far.fillStyle(building % 2 === 0 ? 0x35f2ff : 0xff3fbd, 0.65);
+    far.fillRect(x + 4, GAME.HEIGHT - h + 12, 2, h - 18);
+    for (let wy = GAME.HEIGHT - h + 18; wy < GAME.HEIGHT - 12; wy += 17) {
+      far.fillStyle((wy + building) % 3 === 0 ? 0xffd166 : 0x35f2ff, 0.55);
+      far.fillRect(x + 10, wy, 4, 5);
+      if (w > 34) far.fillRect(x + 20, wy, 4, 5);
+    }
+  }
+  const near = scene.add.graphics().setScrollFactor(0.38).setDepth(DEPTH.hills + 1);
+  for (let x = -20; x < span; x += 116) {
+    const h = 90 + ((x * 7 + 3000) % 100);
+    near.fillStyle(0x0b1023, 1); near.fillRect(x, GAME.HEIGHT - h, 76, h + 20);
+    near.fillStyle(x % 2 === 0 ? 0xff3fbd : 0x35f2ff, 0.72);
+    near.fillRect(x + 7, GAME.HEIGHT - h + 8, 62, 3);
+    near.fillStyle(0x35f2ff, 0.22); near.fillRect(x + 12, GAME.HEIGHT - h + 22, 52, 28);
+  }
+  const haze = scene.add.graphics().setScrollFactor(0.08).setDepth(DEPTH.clouds);
+  haze.fillStyle(0x35f2ff, 0.08);
+  for (let x = -40; x < span; x += 280) haze.fillEllipse(x, GAME.HEIGHT * 0.55 + (x % 90), 260, 32);
+}
+
 /**
  * Cheap parallax backdrop: three layers of shapes at different scroll factors.
  * No textures, no assets. Swap in tile sprites if you want a richer look.
@@ -169,10 +215,10 @@ export function createCaveBackground(scene: Phaser.Scene, theme: Theme, widthPx:
     for (let i = 0; i < 3; i++) {
       const cx = x + i * 16;
       const ch = height * (0.55 + crystalRand() * 0.6);
-      crystals.fillStyle = i === 1 ? theme.accent : theme.hillNear;
+      crystals.fillStyle(i === 1 ? theme.accent : theme.hillNear, 1);
       crystals.fillTriangle(cx - 9, baseY, cx + 9, baseY, cx, baseY - ch);
     }
-    crystals.fillStyle = theme.accent;
+    crystals.fillStyle(theme.accent, 1);
     crystals.fillCircle(x + 16, baseY - height * 0.6, 2);
   }
 

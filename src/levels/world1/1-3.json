@@ -1,16 +1,20 @@
 {
   "id": "1-3",
   "world": 1,
-  "name": "Splitting Slimes",
-  "theme": "cave",
+  "name": "Black ICE: Core Breach",
+  "theme": "cyberpunk",
+  "heroTexture": "hero-cyber",
   "playerStart": {
     "x": 2,
-    "y": 13
+    "y": 14
   },
   "legend": {
-    "#": "solid"
+    "#": "solid",
+    "=": "oneway",
+    "^": "spike",
+    "S": "spring"
   },
-  "hint": "Crystal Cavern! Ride the vertical lifts over the pits, and stomp crystal Splitlings before they swarm.",
+  "hint": "Double-jump through the core defenses. Meet Ghost at the midpoint to unlock dash, then cross the service gap.",
   "map": [
     "................................................................",
     "................................................................",
@@ -21,19 +25,91 @@
     "................................................................",
     "................................................................",
     "................................................................",
+    ".....................######...................######............",
     "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "................................................................",
-    "##################...#################....######################",
-    "##################...#################....######################"
+    "................##..............................................",
+    "..........########...............######.........................",
+    "................##..............................................",
+    "................##..............................................",
+    "................##^^....................^^...........^..........",
+    "##################################......########################",
+    "##################################......########################"
   ],
   "objects": [
     {
+      "type": "goal",
+      "x": 61,
+      "y": 15
+    },
+    {
+      "type": "npc.keeper",
+      "x": 5,
+      "y": 15,
+      "name": "ECHO // INFILTRATOR",
+      "lines": [
+        "The core is spawning hostile data.",
+        "Large clusters fork when you stomp them.",
+        "Keep chaining hits, then reach the redline console."
+      ],
+      "texture": "npc-fixer"
+    },
+    {
+      "type": "enemy.splitling",
+      "x": 13,
+      "y": 15,
+      "size": 2,
+      "texture": "splitling-crystal"
+    },
+    {
+      "type": "enemy.splitling",
+      "x": 30,
+      "y": 15,
+      "size": 3,
+      "texture": "splitling-crystal"
+    },
+    {
+      "type": "enemy.splitling",
+      "x": 49,
+      "y": 15,
+      "size": 2,
+      "texture": "splitling-crystal"
+    },
+    {
+      "type": "enemy.crystal",
+      "x": 24,
+      "y": 15,
+      "texture": "crystal-crawler-cyber"
+    },
+    {
+      "type": "enemy.bouncer",
+      "x": 44,
+      "y": 15,
+      "texture": "goblin-cyber"
+    },
+    {
+      "type": "platform.moving",
+      "x": 19,
+      "y": 14,
+      "dx": 0,
+      "dy": -4,
+      "speed": 65
+    },
+    {
+      "type": "platform.moving",
+      "x": 42,
+      "y": 14,
+      "dx": 0,
+      "dy": -4,
+      "speed": 75
+    },
+    {
       "type": "coin",
       "x": 4,
+      "y": 14
+    },
+    {
+      "type": "coin",
+      "x": 5,
       "y": 14
     },
     {
@@ -47,80 +123,104 @@
       "y": 14
     },
     {
-      "type": "enemy.splitling",
+      "type": "coin",
+      "x": 9,
+      "y": 14
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 14
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 11
+    },
+    {
+      "type": "coin",
       "x": 12,
-      "y": 14,
-      "size": 1,
-      "texture": "splitling-crystal"
+      "y": 11
     },
     {
       "type": "coin",
-      "x": 19,
-      "y": 13
-    },
-    {
-      "type": "coin",
-      "x": 19,
+      "x": 13,
       "y": 11
     },
     {
       "type": "coin",
       "x": 22,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 23,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 24,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 26,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 27,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 29,
       "y": 14
     },
     {
-      "type": "enemy.splitling",
+      "type": "coin",
       "x": 30,
-      "y": 14,
-      "size": 2,
-      "texture": "splitling-crystal"
-    },
-    {
-      "type": "coin",
-      "x": 28,
       "y": 14
     },
     {
       "type": "coin",
-      "x": 32,
+      "x": 31,
       "y": 14
     },
     {
       "type": "coin",
       "x": 34,
-      "y": 12
+      "y": 11
     },
     {
       "type": "coin",
-      "x": 39,
-      "y": 13
-    },
-    {
-      "type": "coin",
-      "x": 43,
-      "y": 14
-    },
-    {
-      "type": "enemy.splitling",
-      "x": 50,
-      "y": 14,
-      "size": 3,
-      "texture": "splitling-crystal"
+      "x": 47,
+      "y": 8
     },
     {
       "type": "coin",
       "x": 48,
-      "y": 14
+      "y": 8
     },
     {
       "type": "coin",
-      "x": 52,
-      "y": 14
+      "x": 49,
+      "y": 8
     },
     {
       "type": "coin",
-      "x": 54,
-      "y": 12
+      "x": 50,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 51,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 55,
+      "y": 14
     },
     {
       "type": "coin",
@@ -128,47 +228,37 @@
       "y": 14
     },
     {
-      "type": "goal",
-      "x": 61,
+      "type": "coin",
+      "x": 57,
       "y": 14
     },
     {
-      "type": "npc.keeper",
-      "x": 9,
-      "y": 14,
-      "name": "Moss",
-      "lines": [
-        "That teal slime is a Splitling. Stomp it!",
-        "A big one splits into two smaller ones.",
-        "Keep stomping... the smallest pop for good.",
-        "Chain-stomp the children before they reach you."
-      ]
-    },
-    {
-      "type": "enemy.crystal",
-      "x": 24,
-      "y": 14
-    },
-    {
-      "type": "enemy.crystal",
+      "type": "coin",
       "x": 58,
       "y": 14
     },
     {
-      "type": "platform.moving",
-      "x": 19,
-      "y": 14,
-      "dx": 0,
-      "dy": -4,
-      "speed": 60
+      "type": "coin",
+      "x": 59,
+      "y": 14
     },
     {
-      "type": "platform.moving",
-      "x": 39.5,
-      "y": 14,
-      "dx": 0,
-      "dy": -4,
-      "speed": 70
+      "type": "coin",
+      "x": 60,
+      "y": 14
+    },
+    {
+      "type": "npc.smith",
+      "x": 33,
+      "y": 15,
+      "name": "GHOST // RUNNER",
+      "texture": "npc-mechanic",
+      "grantsDash": true,
+      "lines": [
+        "You made it past the midpoint. Take this phase rig.",
+        "Press SHIFT / X, or tap D on touch controls, to dash through open air.",
+        "The service gap ahead is too wide to jump. Dash across."
+      ]
     }
   ]
 }

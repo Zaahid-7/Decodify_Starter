@@ -75,6 +75,15 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     -1,
   );
 
+  create(scene, 'goblin-cyber-walk', [
+    { key: TEX.goblinCyber, frame: 0 },
+    { key: TEX.goblinCyber, frame: 1 },
+  ], 7, -1);
+  create(scene, 'crystal-cyber-walk', [
+    { key: TEX.crystalCrawlerCyber, frame: 0 },
+    { key: TEX.crystalCrawlerCyber, frame: 1 },
+  ], 6, -1);
+
   create(
     scene,
     'imp-walk',

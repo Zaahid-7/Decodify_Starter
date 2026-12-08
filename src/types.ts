@@ -51,7 +51,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'victory' | 'fantasy' | 'inferno';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'victory' | 'fantasy' | 'inferno' | 'cyberpunk';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {

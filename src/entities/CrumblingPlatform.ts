@@ -23,7 +23,7 @@ type PlatformState = 'idle' | 'crumbling' | 'gone';
 export class CrumblingPlatform extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.Body;
 
-  private state: PlatformState = 'idle';
+  private platformState: PlatformState = 'idle';
   private readonly respawnMs: number;
   private readonly home: { x: number; y: number };
 
@@ -51,9 +51,9 @@ export class CrumblingPlatform extends Phaser.Physics.Arcade.Image {
 
   /** Called by GameScene's player/platform collider. Safe to call repeatedly. */
   stepOn(): void {
-    if (this.state !== 'idle') return;
+    if (this.platformState !== 'idle') return;
 
-    this.state = 'crumbling';
+    this.platformState = 'crumbling';
     this.setTint(0xffd2a8);
     this.scene.tweens.add({
       targets: this,
@@ -69,9 +69,9 @@ export class CrumblingPlatform extends Phaser.Physics.Arcade.Image {
   }
 
   private vanish(): void {
-    if (this.state === 'gone') return;
+    if (this.platformState === 'gone') return;
 
-    this.state = 'gone';
+    this.platformState = 'gone';
     this.body.enable = false;
     this.scene.tweens.add({
       targets: this,
@@ -94,6 +94,6 @@ export class CrumblingPlatform extends Phaser.Physics.Arcade.Image {
     this.setPosition(this.home.x, this.home.y);
     this.body.reset(this.home.x, this.home.y);
     this.body.enable = true;
-    this.state = 'idle';
+    this.platformState = 'idle';
   }
 }

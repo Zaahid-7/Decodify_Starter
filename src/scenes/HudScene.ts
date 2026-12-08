@@ -111,7 +111,7 @@ export class HudScene extends Phaser.Scene {
     }
 
     if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
-      this.touch = new TouchControls(this);
+      this.touch = new TouchControls(this, this.levelId === '1-3');
     }
 
     this.events.once('shutdown', () => {

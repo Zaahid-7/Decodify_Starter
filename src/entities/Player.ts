@@ -39,10 +39,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpCutDone = true;
   private invulnUntil = 0;
   private facing = 1;
+  private airJumpAvailable = true;
+  private readonly doubleJumpEnabled: boolean;
+  private dashUnlocked = false;
+  private dashingUntil = 0;
+  private dashReadyAt = 0;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
+  constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec, doubleJumpEnabled = false) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
     this.spec = spec;
+    this.doubleJumpEnabled = doubleJumpEnabled;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -68,14 +74,34 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const dt = Math.min(delta, 40) / 1000;
     const onGround = this.body.blocked.down;
+    if (onGround) this.airJumpAvailable = true;
 
     // Terminal velocity is enforced here so the tuning panel can change it.
-    this.body.setMaxVelocity(TUNING.maxRun * 2.2, TUNING.maxFall);
+    this.body.setMaxVelocity(Math.max(TUNING.maxRun * 2.2, 820), TUNING.maxFall);
 
     // --- coyote time + jump buffer -------------------------------------
     this.coyote = onGround ? TUNING.coyoteMs : Math.max(0, this.coyote - delta);
     if (input.consumeJump()) this.buffer = TUNING.jumpBufferMs;
     else this.buffer = Math.max(0, this.buffer - delta);
+
+    if (input.consumeDash() && this.dashUnlocked && time >= this.dashReadyAt) {
+      const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0) || this.facing;
+      this.facing = dir;
+      this.setFlipX(dir < 0).setTint(0x35f2ff);
+      this.body.setAllowGravity(false);
+      this.body.setVelocity(dir * 820, 0);
+      this.dashingUntil = time + 270;
+      this.dashReadyAt = time + 760;
+    }
+    if (this.dashingUntil > 0 && time >= this.dashingUntil) {
+      this.dashingUntil = 0;
+      this.body.setAllowGravity(true);
+      this.clearTint();
+    }
+    if (this.dashingUntil > time) {
+      this.setAlpha(this.isInvulnerable(time) ? 0.65 : 1);
+      return;
+    }
 
     // --- horizontal movement -------------------------------------------
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
@@ -139,7 +165,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * See docs/CHALLENGES.md, challenge 8.
    */
   protected tryAirJump(): boolean {
-    return false;
+    if (!this.doubleJumpEnabled || !this.airJumpAvailable) return false;
+    this.airJumpAvailable = false;
+    this.body.setVelocityY(-TUNING.jumpVelocity * 0.92);
+    return true;
+  }
+
+  unlockDash(): void {
+    this.dashUnlocked = true;
   }
 
   springBounce(): void {

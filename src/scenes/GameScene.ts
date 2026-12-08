@@ -8,6 +8,7 @@ import {
   createFantasyBackground,
   createInfernoBackground,
   createVictoryBackground,
+  createCyberpunkBackground,
 } from '@/core/background';
 import { bus } from '@/core/EventBus';
 import { playSfx, toggleMuted } from '@/core/sfx';
@@ -90,6 +91,9 @@ export class GameScene extends Phaser.Scene {
     const theme = resolveTheme(def.theme);
     const widthPx = (def.map[0]?.length ?? 0) * GAME.TILE_SIZE;
     switch (def.theme) {
+      case 'cyberpunk':
+        createCyberpunkBackground(this, theme, widthPx);
+        break;
       case 'fantasy':
         createFantasyBackground(this, theme, widthPx);
         break;
@@ -119,7 +123,7 @@ export class GameScene extends Phaser.Scene {
     this.level.build();
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
-    this.player = createPlayer(this, spawn.x, spawn.y, def.heroTexture);
+    this.player = createPlayer(this, spawn.x, spawn.y, def.heroTexture, def.id === '1-3');
 
     this.setupCamera();
     this.setupCollisions();
@@ -210,7 +214,13 @@ export class GameScene extends Phaser.Scene {
     });
 
     this.physics.add.overlap(this.player, this.groups.npcs, (_p, object) => {
-      (object as Npc).talk(this.time.now);
+      const npc = object as Npc;
+      npc.talk(this.time.now);
+      if (npc.grantsDash) {
+        this.player.unlockDash();
+        npc.grantsDash = false;
+        bus.emit('toast', { text: 'DASH UNLOCKED · SHIFT / X' });
+      }
     });
 
     if (this.level.goal) {
