@@ -16,7 +16,7 @@ export class PauseScene extends Phaser.Scene {
     input.clearTransient();
 
     this.add
-      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.72)
+      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x000000, 0.45)
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(DEPTH.overlay - 1);
@@ -27,7 +27,7 @@ export class PauseScene extends Phaser.Scene {
         fontSize: '52px',
         fontStyle: 'bold',
         color: '#ffffff',
-        stroke: '#0b1220',
+        stroke: '#000000',
         strokeThickness: 8,
       })
       .setOrigin(0.5)
@@ -41,10 +41,13 @@ export class PauseScene extends Phaser.Scene {
     new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
 
     this.add
-      .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
+      .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit      [J]  Shoot Arrow', {
         fontFamily: GAME.MONO,
-        fontSize: '13px',
-        color: '#c9d6e8',
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: '#00ff88',
+        stroke: '#000000',
+        strokeThickness: 4,
       })
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);

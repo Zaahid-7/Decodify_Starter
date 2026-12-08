@@ -37,6 +37,8 @@ export interface LevelDef {
   theme?: ThemeName;
   /** Optional per-level hero spritesheet key; must contain the standard 8 frames. */
   heroTexture?: string;
+  /** Give the hero one extra mid-air jump in this level. */
+  doubleJump?: boolean;
   /** Optional override; defaults to GAME.TILE_SIZE (32). */
   tileSize?: number;
   /** Where the player appears, in tile units. */

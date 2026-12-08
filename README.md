@@ -25,6 +25,7 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
 | Jump | `Space`, `W`, `Z`, or Up |
+| Shoot arrow | `J` |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
 | Unlock all levels (Level Select) | `U` |
@@ -56,9 +57,10 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 ## What is in the box
 
 - **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **1-3 "Splitting Slimes"** and **1-4 "Brood Cavern"**, teaching the original **Splitling** mechanic.
-- **Four themed levels**: Enchanted Night, Red-Green 16th Dec, Crystal Cavern, and Volcano Peak, each with its own procedural blocks, backdrop, and enemies.
+- **1-3 "Splitting Slimes"** and **1-4 "Volcano Peak"**, teaching the original **Splitling** mechanic and the bird-shooting finale.
+- **Four themed levels**: Enchanted Night, Red-Green 16th Dec, Crystal Cavern, and Volcano Inferno, each with its own procedural blocks, backdrop, and enemies.
 - **Hazard and traversal variety**: lethal water pits, vertical moving lifts, and crumbling bridges that return after a short delay.
+- **Level 2 double jump** and **Volcano Inferno bird shooting**: press `J` to fire arrows at ember birds for +5 coins.
 - **Procedural canvas art** in `src/core/textures.ts`, original **Brick Hero** + **Knight Hero** + **Orc** PNG art, plus ready-to-load PNG examples in `public/assets/`.
 - **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
 - **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
@@ -99,8 +101,11 @@ events, recursion tests.
 
 - **1-3 "Splitting Slimes"** (victory): teaching level with size-1/2/3
   Splitlings, safe pits, coins; NPC **Moss**; hint.
-- **1-4 "Brood Cavern"** (cave): harder remix with shallow spike pits, spring,
-  `platform.moving` bridge, mixed sizes; NPC **Cavern Keeper**.
+- **1-4 "Volcano Peak"** (inferno): charcoal volcano finale with spike pits,
+  a spring, a `platform.moving` bridge, crumbling bridges, mixed Splitling
+  sizes, and three sine-wave **birds** to shoot for +5 coins each.
+- **1-2 "The Toolkit"** enables `doubleJump`, with a high coin arc that rewards
+  the second mid-air jump.
 - `src/levels/worlds.ts` includes 1-3 / 1-4 alongside 1-1 / 1-2. Starter
   levels are unchanged. Progression, `U` unlock-all, `1-9` quick play, bests,
   restarts work unchanged. `src/levels/world1/_template.json` still available.

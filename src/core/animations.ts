@@ -94,6 +94,17 @@ export function registerAnimations(scene: Phaser.Scene, spec: PlayerSpec): void 
     8,
     -1,
   );
+
+  create(
+    scene,
+    'bird-fly',
+    [
+      { key: TEX.bird, frame: 0 },
+      { key: TEX.bird, frame: 1 },
+    ],
+    9,
+    -1,
+  );
 }
 
 function create(

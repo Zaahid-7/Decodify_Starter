@@ -16,7 +16,8 @@ export type SfxName =
   | 'hurt'
   | 'spring'
   | 'complete'
-  | 'jump';
+  | 'jump'
+  | 'shoot';
 
 const MUTE_KEY = 'decodify.muted.v1';
 
@@ -144,6 +145,9 @@ export function playSfx(name: SfxName): void {
         break;
       case 'jump':
         tone(ac, { freq: 300, sweepTo: 520, duration: 0.09, type: 'sine', volume: 0.05 });
+        break;
+      case 'shoot':
+        tone(ac, { freq: 900, sweepTo: 260, duration: 0.08, type: 'square', volume: 0.045 });
         break;
     }
   } catch {

@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { playSfx } from '@/core/sfx';
+import { Arrow } from '@/entities/Arrow';
 import { input } from '@/systems/InputManager';
 import { approach } from '@/utils/math';
 import type { PlayerSpec } from '@/content/player';
+import type { GameScene } from '@/scenes/GameScene';
 
 export const PLAYER_ANIM = {
   idle: 'player-idle',
@@ -44,6 +46,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private dashUnlocked = false;
   private dashingUntil = 0;
   private dashReadyAt = 0;
+  private nextShotAt = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec, doubleJumpEnabled = false) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
@@ -137,6 +140,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.jumpCutDone = true;
     }
 
+    // --- shooting --------------------------------------------------------
+    if (input.consumeShoot() && time >= this.nextShotAt) this.shoot(time);
+
     // --- animation -------------------------------------------------------
     const vx = Math.abs(this.body.velocity.x);
     if (!onGround) {
@@ -155,14 +161,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   bounce(strength = TUNING.stompBounce): void {
     this.body.setVelocityY(-strength);
     this.jumpCutDone = true;
+    this.airJumpAvailable = true;
   }
 
   /**
-   * Extension hook for extra air jumps.
+   * Spend one of the level's extra mid-air jumps, if it has any.
    *
-   * The default does nothing. Override it in a `Player` subclass, apply your
-   * own upward velocity, and return `true` when you have handled the press.
-   * See docs/CHALLENGES.md, challenge 8.
+   * `doubleJump: true` in a level JSON gives the hero one extra jump; the
+   * base behaviour (no air jumps) is unchanged for every other level. Subclasses
+   * can still override this and call `super.tryAirJump()` to extend it.
    */
   protected tryAirJump(): boolean {
     if (!this.doubleJumpEnabled || !this.airJumpAvailable) return false;
@@ -178,6 +185,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   springBounce(): void {
     this.body.setVelocityY(-TUNING.springVelocity);
     this.jumpCutDone = false;
+    this.airJumpAvailable = true;
+  }
+
+  /** Fire an arrow in the direction the hero is facing. */
+  private shoot(time: number): void {
+    const scene = this.scene as GameScene;
+    if (!scene.groups?.arrows) return;
+
+    this.nextShotAt = time + 260;
+    new Arrow(scene, this.x + this.facing * 16, this.y - 4, this.facing);
+    playSfx('shoot');
   }
 
   /**

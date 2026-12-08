@@ -46,6 +46,8 @@ export const TEX = {
   crystalCrawler: 'crystal-crawler',
   crystalCrawlerCyber: 'crystal-crawler-cyber',
   emberImp: 'ember-imp',
+  bird: 'bird',
+  arrow: 'arrow',
   splitlingCrystal: 'splitling-crystal',
   splitlingEmber: 'splitling-ember',
   tileOneway: 'tile-oneway',
@@ -355,9 +357,9 @@ function drawCrystalTop(ctx: Ctx): void {
   ctx.fillRect(0, 8, 32, 3);
 }
 
-/** Volcano Peak: black basalt split by molten seams. */
+/** Volcano Inferno: charcoal basalt cracked by molten seams. */
 function drawInfernoTile(ctx: Ctx): void {
-  ctx.fillStyle = '#120706';
+  ctx.fillStyle = '#0f0f12';
   ctx.fillRect(0, 0, 32, 32);
 
   const rand = seededRandom(53);
@@ -366,24 +368,24 @@ function drawInfernoTile(ctx: Ctx): void {
     const offset = row % 2 === 0 ? 0 : 8;
 
     for (let bx = -offset; bx < 32; bx += 16) {
-      ctx.fillStyle = row % 2 === 0 ? '#301a15' : '#271310';
+      ctx.fillStyle = row % 2 === 0 ? '#25252b' : '#1d1d22';
       ctx.fillRect(bx + 1, y + 1, 14, 6);
-      ctx.fillStyle = 'rgba(255, 170, 90, 0.1)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.fillRect(bx + 1, y + 1, 14, 1);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
       ctx.fillRect(bx + 1, y + 6, 14, 1);
 
-      // Lava crack.
+      // Molten crack.
       if (rand() > 0.4) {
         const sx = bx + 3 + Math.floor(rand() * 7);
-        ctx.strokeStyle = '#ff5a1f';
+        ctx.strokeStyle = '#ff5722';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(sx, y + 2);
         ctx.lineTo(sx + 2, y + 4);
         ctx.lineTo(sx + 1, y + 7);
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 176, 58, 0.7)';
+        ctx.strokeStyle = 'rgba(255, 176, 58, 0.8)';
         ctx.beginPath();
         ctx.moveTo(sx + 0.5, y + 2);
         ctx.lineTo(sx + 2.5, y + 4);
@@ -392,18 +394,18 @@ function drawInfernoTile(ctx: Ctx): void {
     }
   }
 
-  drawMortarEdge(ctx, '#0b0403');
+  drawMortarEdge(ctx, '#08080a');
 }
 
-/** Volcano Peak top: charred crust with a glowing lava seam. */
+/** Volcano Inferno top: charcoal crust split by a glowing lava seam. */
 function drawInfernoTop(ctx: Ctx): void {
   drawInfernoTile(ctx);
 
-  ctx.fillStyle = '#241210';
+  ctx.fillStyle = '#2d2d34';
   ctx.fillRect(0, 0, 32, 7);
-  ctx.fillStyle = '#3a1d16';
+  ctx.fillStyle = '#3c3c45';
   ctx.fillRect(0, 0, 32, 4);
-  ctx.fillStyle = '#ff5a1f';
+  ctx.fillStyle = '#ff5722';
   ctx.fillRect(0, 0, 32, 2);
   ctx.fillStyle = '#ffb03a';
   ctx.fillRect(0, 0, 32, 1);
@@ -1147,6 +1149,106 @@ function drawEmberImp(ctx: Ctx): void {
   frame(32, 1, -1);
 }
 
+/** Volcano Peak: a charcoal bird with molten-orange wing tips. */
+function drawBird(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 32);
+
+  const frame = (ox: number, wingLift: number) => {
+    // Wing (up in frame 0, down in frame 1).
+    ctx.fillStyle = '#3a3a43';
+    ctx.beginPath();
+    ctx.moveTo(ox + 14, 15);
+    ctx.quadraticCurveTo(ox + 7, 13 - wingLift, ox + 3, 8 - wingLift);
+    ctx.quadraticCurveTo(ox + 9, 12 - wingLift * 0.4, ox + 17, 15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ff5722';
+    ctx.beginPath();
+    ctx.moveTo(ox + 5, 9 - wingLift);
+    ctx.lineTo(ox + 3, 8 - wingLift);
+    ctx.lineTo(ox + 8, 12 - wingLift * 0.4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tail feathers.
+    ctx.fillStyle = '#232329';
+    ctx.beginPath();
+    ctx.moveTo(ox + 12, 15);
+    ctx.lineTo(ox + 3, 20);
+    ctx.lineTo(ox + 12, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ff8b3d';
+    ctx.fillRect(ox + 3, 19, 4, 1);
+
+    // Body.
+    ctx.fillStyle = '#2a2a31';
+    rounded(ctx, ox + 10, 12, 15, 10, 5);
+    ctx.fill();
+    ctx.fillStyle = '#3d3d47';
+    rounded(ctx, ox + 12, 13, 11, 4, 3);
+    ctx.fill();
+
+    // Head + beak (kept inside this 32×32 frame).
+    ctx.fillStyle = '#33333c';
+    circle(ctx, ox + 23, 12, 5);
+    ctx.fill();
+    ctx.fillStyle = '#ffb03a';
+    ctx.beginPath();
+    ctx.moveTo(ox + 27, 10);
+    ctx.lineTo(ox + 31, 12);
+    ctx.lineTo(ox + 27, 14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eye.
+    ctx.fillStyle = '#ffe9a8';
+    circle(ctx, ox + 24, 11, 2);
+    ctx.fill();
+    ctx.fillStyle = '#100806';
+    circle(ctx, ox + 24.6, 11, 0.9);
+    ctx.fill();
+
+    // Tiny feet tucked under the body.
+    ctx.fillStyle = '#1a1a1f';
+    ctx.fillRect(ox + 16, 22, 2, 3);
+    ctx.fillRect(ox + 21, 22, 2, 3);
+
+    // Ember trail.
+    ctx.fillStyle = 'rgba(255, 87, 34, 0.85)';
+    ctx.fillRect(ox + 5, 14, 2, 1);
+    ctx.fillRect(ox + 1, 17, 1, 1);
+  };
+
+  frame(0, 2);
+  frame(32, -2);
+}
+
+/** Player projectile: a small arrow pointing right. */
+function drawArrow(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 20, 8);
+
+  // Shaft.
+  ctx.fillStyle = '#e8c98a';
+  ctx.fillRect(3, 3, 11, 2);
+
+  // Head.
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.moveTo(14, 1);
+  ctx.lineTo(20, 4);
+  ctx.lineTo(14, 7);
+  ctx.closePath();
+  ctx.fill();
+
+  // Fletching.
+  ctx.fillStyle = '#ff5722';
+  ctx.fillRect(0, 1, 4, 2);
+  ctx.fillRect(0, 5, 4, 2);
+  ctx.fillStyle = '#ffb03a';
+  ctx.fillRect(1, 3, 3, 2);
+}
+
 interface SlimePalette {
   body: string;
   highlight: string;
@@ -1571,6 +1673,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.crystalCrawler, 64, 32, drawCrystalCrawler);
   makeCanvas(scene, TEX.crystalCrawlerCyber, 64, 32, drawCyberCrystalCrawler);
   makeCanvas(scene, TEX.emberImp, 64, 32, drawEmberImp);
+  makeCanvas(scene, TEX.bird, 64, 32, drawBird);
+  makeCanvas(scene, TEX.arrow, 20, 8, drawArrow);
   makeCanvas(scene, TEX.splitling, 32, 32, drawSplitling);
   makeCanvas(scene, TEX.splitlingCrystal, 32, 32, drawCrystalSplitling);
   makeCanvas(scene, TEX.splitlingEmber, 32, 32, drawEmberSplitling);
@@ -1594,6 +1698,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.goblin, 2, 32);
   addStripFrames(scene, TEX.crystalCrawler, 2, 32);
   addStripFrames(scene, TEX.emberImp, 2, 32);
+  addStripFrames(scene, TEX.bird, 2, 32);
 }
 
 function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {

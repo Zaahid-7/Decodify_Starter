@@ -34,8 +34,8 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `tile-victory-top` | 32×32 | Red-Green 16th Dec green cap + sun |
 | `tile-crystal` | 32×32 | Crystal Cavern rock with cyan veins |
 | `tile-crystal-top` | 32×32 | Crystal Cavern ledge with crystal spikes |
-| `tile-inferno` | 32×32 | Volcano Peak basalt with lava cracks |
-| `tile-inferno-top` | 32×32 | Volcano Peak charred crust with lava seam |
+| `tile-inferno` | 32×32 | Volcano Inferno charcoal basalt with lava cracks |
+| `tile-inferno-top` | 32×32 | Volcano Inferno charcoal crust with lava seam |
 | `tile-oneway` | 32×32  | One-way platforms                         |
 | `spike`       | 32×32  | Hazard tiles                              |
 | `water`       | 32×32  | Deep water hazard tile                    |
@@ -50,6 +50,8 @@ All keys live in `TEX` in `src/core/textures.ts`.
 | `goblin`      | 64×32  | Victory Day goblin: 2 frames of 32×32     |
 | `crystal-crawler` | 64×32 | Crystal Cavern crawler: 2 frames       |
 | `ember-imp`   | 64×32  | Volcano Peak imp: 2 frames of 32×32       |
+| `bird`        | 64×32  | Volcano ember bird: 2 frames of 32×32     |
+| `arrow`       | 20×8   | Player projectile                         |
 | `splitling`   | 32×32  | Splitting slime (original); tinted per size |
 | `splitling-crystal` | 32×32 | Crystal Cavern Splitling variant     |
 | `splitling-ember` | 32×32 | Volcano Peak Splitling variant         |

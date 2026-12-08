@@ -11,12 +11,22 @@ const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
 const DOWN_KEYS = ['ArrowDown', 'KeyS'];
 const JUMP_KEYS = ['Space', 'KeyZ', 'KeyW', 'ArrowUp'];
 const DASH_KEYS = ['ShiftLeft', 'ShiftRight', 'KeyX'];
-const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS, ...DASH_KEYS]);
+const SHOOT_KEYS = ['KeyJ'];
+
+const CAPTURED = new Set([
+  ...LEFT_KEYS,
+  ...RIGHT_KEYS,
+  ...DOWN_KEYS,
+  ...JUMP_KEYS,
+  ...DASH_KEYS,
+  ...SHOOT_KEYS,
+]);
 
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
   private dashQueued = false;
+  private shootQueued = false;
   private touch = { left: false, right: false, jump: false, dash: false };
 
   constructor() {
@@ -33,6 +43,7 @@ class InputManager {
       this.held.add(event.code);
       if (JUMP_KEYS.includes(event.code)) this.jumpQueued = true;
       if (DASH_KEYS.includes(event.code)) this.dashQueued = true;
+      if (SHOOT_KEYS.includes(event.code)) this.shootQueued = true;
     }
   };
 
@@ -81,6 +92,13 @@ class InputManager {
     return true;
   }
 
+  /** Returns true exactly once per shoot press (J). */
+  consumeShoot(): boolean {
+    if (!this.shootQueued) return false;
+    this.shootQueued = false;
+    return true;
+  }
+
   /** Called by on-screen touch buttons. */
   setTouch(action: 'left' | 'right' | 'jump' | 'dash', down: boolean): void {
     this.touch[action] = down;
@@ -92,6 +110,7 @@ class InputManager {
   clearTransient(): void {
     this.jumpQueued = false;
     this.dashQueued = false;
+    this.shootQueued = false;
   }
 
   destroy(): void {

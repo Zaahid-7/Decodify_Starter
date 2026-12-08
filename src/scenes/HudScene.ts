@@ -83,6 +83,17 @@ export class HudScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.pauseGame());
 
+    // Persistent reminder for the shooting mechanic, out of the way of play.
+    this.add
+      .text(16, GAME.HEIGHT - 20, '[J] Shoot Arrow', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#ffd166',
+      })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud)
+      .setAlpha(0.85);
+
     this.toast = this.add
       .text(GAME.WIDTH / 2, GAME.HEIGHT / 2, '', {
         fontFamily: GAME.FONT,

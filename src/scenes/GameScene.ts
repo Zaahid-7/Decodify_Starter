@@ -14,9 +14,11 @@ import { bus } from '@/core/EventBus';
 import { playSfx, toggleMuted } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
+import type { Arrow } from '@/entities/Arrow';
 import type { Coin } from '@/entities/Coin';
 import { CrumblingPlatform } from '@/entities/CrumblingPlatform';
 import type { Enemy } from '@/entities/Enemy';
+import { Bird } from '@/entities/enemies/Bird';
 import { Splitling } from '@/entities/enemies/Splitling';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
@@ -32,6 +34,7 @@ import type { LevelDef, RunResult } from '@/types';
 
 export interface WorldGroups {
   coins: Phaser.Physics.Arcade.Group;
+  arrows: Phaser.Physics.Arcade.Group;
   enemies: Phaser.Physics.Arcade.Group;
   npcs: Phaser.Physics.Arcade.StaticGroup;
   springs: Phaser.Physics.Arcade.StaticGroup;
@@ -112,6 +115,7 @@ export class GameScene extends Phaser.Scene {
 
     this.groups = {
       coins: this.physics.add.group({ allowGravity: false }),
+      arrows: this.physics.add.group({ allowGravity: false }),
       enemies: this.physics.add.group(),
       npcs: this.physics.add.staticGroup(),
       springs: this.physics.add.staticGroup(),
@@ -123,7 +127,10 @@ export class GameScene extends Phaser.Scene {
     this.level.build();
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
-    this.player = createPlayer(this, spawn.x, spawn.y, def.heroTexture, def.id === '1-3');
+    // `1-3` has always been the double-jump level; the JSON flag lets any
+    // other level opt in too.
+    const doubleJump = def.doubleJump === true || def.id === '1-3';
+    this.player = createPlayer(this, spawn.x, spawn.y, def.heroTexture, doubleJump);
 
     this.setupCamera();
     this.setupCollisions();
@@ -192,6 +199,17 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.groups.enemies, this.level.oneways);
     this.physics.add.collider(this.groups.enemies, this.groups.platforms);
     this.physics.add.collider(this.groups.enemies, this.groups.enemies);
+
+    // Arrows stop at solid ground and platforms; a bird hit is handled below.
+    this.physics.add.collider(this.groups.arrows, this.level.solids, (arrow) => {
+      (arrow as Arrow).destroy();
+    });
+    this.physics.add.collider(this.groups.arrows, this.groups.platforms, (arrow) => {
+      (arrow as Arrow).destroy();
+    });
+    this.physics.add.overlap(this.groups.arrows, this.groups.enemies, (arrow, enemy) => {
+      if (enemy instanceof Bird) this.handleBirdHit(arrow as Arrow, enemy);
+    });
 
     // Preview: scenery and patrols only — no pickups, damage, dialogue,
     // springs, or goal triggers.
@@ -287,6 +305,46 @@ export class GameScene extends Phaser.Scene {
     player.springBounce();
     playSfx('spring');
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
+  }
+
+  /** An arrow reached a bird: award coins, pop the bird, and show the reward. */
+  private handleBirdHit(arrow: Arrow, bird: Bird): void {
+    if (!arrow.active || !bird.alive) return;
+
+    arrow.destroy();
+    bird.kill();
+
+    // Five separate coins keeps the HUD/score wiring identical to a pickup.
+    for (let i = 0; i < 5; i++) gameState.addCoin();
+    playSfx('coin');
+    this.burst(bird.x, bird.y, 0xffb03a, 10);
+    this.floatText(bird.x, bird.y - 16, '+5 COINS!', '#ffd166');
+    this.cameras.main.shake(60, 0.0025);
+  }
+
+  /** A short-lived world-space label that drifts up and fades out. */
+  private floatText(x: number, y: number, text: string, color: string): void {
+    const label = this.add
+      .text(x, y, text, {
+        fontFamily: GAME.FONT,
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#1a0805',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.effects + 1);
+
+    this.tweens.add({
+      targets: label,
+      y: y - 42,
+      alpha: 0,
+      scale: { from: 0.75, to: 1.15 },
+      duration: 900,
+      ease: 'Cubic.easeOut',
+      onComplete: () => label.destroy(),
+    });
   }
 
   /* ------------------------------------------------------------- state */

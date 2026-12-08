@@ -26,12 +26,13 @@
   blocks (`tile-victory*`).
 - **Crystal Cavern** (`cave`) + `createCaveBackground`: original stalactite /
   crystal-cluster backdrop; glowing crystal blocks (`tile-crystal*`).
-- **Volcano Peak** (`inferno`) + `createInfernoBackground`: original volcano,
-  lava-glow, ash, and ember backdrop; basalt blocks (`tile-inferno*`).
-- **Themed enemies**: Orc, Goblin, Crystal Crawler, Ember Imp, plus
+- **Volcano Inferno** (`inferno`) + `createInfernoBackground`: original
+  volcano, lava-glow, ash, and ember backdrop; charcoal basalt blocks with
+  molten seams (`tile-inferno*`).
+- **Themed enemies**: Orc, Goblin, Crystal Crawler, Ember Imp, Ember Bird, plus
   Crystal/Ember Splitling variants — all generated procedurally, original art.
-- **Water hazards** (`water`, `water-top`) and **crumbling bridges**
-  (`crumble`): original procedural art, no external assets.
+- **Water hazards** (`water`, `water-top`), **crumbling bridges** (`crumble`),
+  and the **arrow** projectile: original procedural art, no external assets.
 - Existing `public/assets/` demo PNGs ship with the starter; untouched.
 - _Add your own art below with source URL + license._
 

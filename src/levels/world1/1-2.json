@@ -13,7 +13,7 @@
     "~": "water",
     "S": "spring"
   },
-  "hint": "Red-Green Victory Day! Ride the platforms, stomp goblins, and keep out of the water pits.",
+  "hint": "Red-Green Victory Day! Double jump in mid-air, ride the platforms, and keep out of the water pits.",
   "map": [
     "........................................................................",
     "........................................................................",
@@ -245,6 +245,27 @@
       "x": 40,
       "y": 14,
       "texture": "goblin"
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 16,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 17,
+      "y": 6
+    },
+    {
+      "type": "coin",
+      "x": 18,
+      "y": 6
     }
-  ]
+  ],
+  "doubleJump": true
 }

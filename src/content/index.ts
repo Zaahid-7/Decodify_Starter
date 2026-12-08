@@ -5,6 +5,7 @@ import { CrumblingPlatform } from '@/entities/CrumblingPlatform';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
+import { Bird } from '@/entities/enemies/Bird';
 import { Bouncer } from '@/entities/enemies/Bouncer';
 import { Orc } from '@/entities/enemies/Orc';
 import { Splitling, SPLITLING_MAX_SIZE } from '@/entities/enemies/Splitling';
@@ -78,6 +79,8 @@ registerEntity(
       hopVelocity: 300,
     }),
 );
+
+registerEntity('enemy.bird', (scene, spec) => new Bird(scene, spec.x, spec.y));
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 

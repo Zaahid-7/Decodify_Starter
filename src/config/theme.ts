@@ -55,12 +55,12 @@ export const THEMES: Record<ThemeName, Theme> = {
     accent: 0xf2c94c,   // Torch / rune gold
   },
   inferno: {
-    label: 'Volcano Peak',
-    sky: 0x1a0708,      // Ash-choked night
-    hillFar: 0x45120f,  // Distant volcano ridges
-    hillNear: 0x250b0a, // Cooling basalt
-    cloud: 0x7a2a1e,    // Smoke clouds
-    accent: 0xff7a1a,   // Lava glow
+    label: 'Volcano Inferno',
+    sky: 0x2b0d0d,      // Deep red, ash-choked sky
+    hillFar: 0x3d1412,  // Distant volcano ridges
+    hillNear: 0x1c1c21, // Charcoal basalt foreground
+    cloud: 0x651f18,    // Smoke clouds
+    accent: 0xff5722,   // Fiery orange lava glow
   },
 };
 
