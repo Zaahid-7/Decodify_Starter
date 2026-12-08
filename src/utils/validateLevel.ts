@@ -6,7 +6,8 @@ export interface ValidationResult {
   warnings: string[];
 }
 
-const MAX_SIZE = 400;
+const MAX_WIDTH = 600;
+const MAX_HEIGHT = 400;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -65,7 +66,9 @@ export function validateLevel(raw: unknown, source = '<level>'): ValidationResul
   const width = rows[0].length;
   const height = rows.length;
   if (width === 0) fail('`map` rows must not be empty');
-  if (width > MAX_SIZE || height > MAX_SIZE) fail(`\`map\` is too large (max ${MAX_SIZE})`);
+  if (width > MAX_WIDTH || height > MAX_HEIGHT) {
+    fail(`\`map\` is too large (max ${MAX_WIDTH} tiles wide and ${MAX_HEIGHT} tiles high)`);
+  }
   rows.forEach((row, y) => {
     if (row.length !== width) {
       fail(`map row ${y} is ${row.length} chars, expected ${width} (all rows must match)`);

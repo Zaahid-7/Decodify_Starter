@@ -70,7 +70,7 @@ Objects are placed in tile units and may sit on empty tiles.
 | `tileSize`    | number                         | no       | Defaults to `32`. Change only if you know why.             |
 | `playerStart` | `{ x, y }`                     | yes      | Tile coordinates. Must not be inside a solid tile.         |
 | `legend`      | `{ "<char>": "<kind>" }`       | yes      | Maps map characters to tile kinds.                         |
-| `map`         | string[]                       | yes      | Rows of equal length. Max 400×400.                         |
+| `map`         | string[]                       | yes      | Rows of equal length. Max 600 tiles wide by 400 high.      |
 | `objects`     | object[]                       | no       | Everything that is not a tile.                             |
 | `hint`        | string                         | no       | Toast shown for a few seconds on entry.                    |
 

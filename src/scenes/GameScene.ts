@@ -16,6 +16,7 @@ import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
 import type { Arrow } from '@/entities/Arrow';
 import type { Coin } from '@/entities/Coin';
+import { Checkpoint } from '@/entities/Checkpoint';
 import { CrumblingPlatform } from '@/entities/CrumblingPlatform';
 import type { Enemy } from '@/entities/Enemy';
 import { Bird } from '@/entities/enemies/Bird';
@@ -40,10 +41,12 @@ export interface WorldGroups {
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
   platforms: Phaser.Physics.Arcade.Group;
+  checkpoints: Phaser.Physics.Arcade.StaticGroup;
 }
 
 interface GameSceneData {
   levelId?: string;
+  checkpointPosition?: { x: number; y: number };
   /** Render a non-interactive level behind the level-select screen. */
   preview?: boolean;
 }
@@ -67,6 +70,7 @@ export class GameScene extends Phaser.Scene {
   private tuning?: TuningPanel;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
+  private checkpointPosition?: { x: number; y: number };
 
   constructor() {
     super(SCENES.GAME);
@@ -85,6 +89,7 @@ export class GameScene extends Phaser.Scene {
     this.finished = false;
     this.dying = false;
     this.platformPrev.clear();
+    this.checkpointPosition = data.checkpointPosition;
     // A preview must not touch the live run state (coins/lives/level id).
     if (!this.preview) gameState.startLevel(def.id);
     input.clearTransient();
@@ -121,12 +126,13 @@ export class GameScene extends Phaser.Scene {
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
+      checkpoints: this.physics.add.staticGroup(),
     };
 
     this.level = new LevelManager(this, def);
     this.level.build();
 
-    const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
+    const spawn = this.checkpointPosition ?? this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
     // `1-3` has always been the double-jump level; the JSON flag lets any
     // other level opt in too.
     const doubleJump = def.doubleJump === true || def.id === '1-3';
@@ -229,6 +235,17 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
       this.handleSpring(object as Spring);
+    });
+
+    this.physics.add.overlap(this.player, this.groups.checkpoints, (_p, object) => {
+      const checkpoint = object as Checkpoint;
+      if (!checkpoint.activate()) return;
+      this.checkpointPosition = checkpoint.spawnPoint();
+      bus.emit('toast', { text: 'CHECKPOINT REACHED' });
+      for (const child of this.groups.checkpoints.getChildren()) {
+        const other = child as Checkpoint;
+        if (other !== checkpoint) other.deactivate();
+      }
     });
 
     this.physics.add.overlap(this.player, this.groups.npcs, (_p, object) => {
@@ -359,7 +376,9 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.shake(140, 0.009);
 
     this.time.delayedCall(780, () => {
-      if (alive) this.scene.restart({ levelId: this.levelDef.id });
+      if (alive) {
+        this.scene.restart({ levelId: this.levelDef.id, checkpointPosition: this.checkpointPosition });
+      }
       else this.gameOver();
     });
   }
